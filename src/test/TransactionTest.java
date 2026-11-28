@@ -1,6 +1,7 @@
 
 package test;
 
+import main.BankAccount;
 import main.Transaction;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,5 +36,47 @@ public class TransactionTest {
 
         assertTrue(transaction.toString().contains("Deposit"));
         assertTrue(transaction.toString().contains("100"));
+    }
+
+    @Test
+    public void testTransactionReceipt() {
+        Transaction transaction = new Transaction("Deposit", 100);
+
+        String receipt = transaction.getReceipt();
+
+        assertTrue( receipt.contains("Deposit") && receipt.contains("$100") && receipt.contains("Transaction Receipt"));
+    }
+
+    @Test
+    public void testWithdrawalReceipt() {
+        Transaction transaction = new Transaction("Withdrawal", 20);
+
+        String receipt = transaction.getReceipt();
+
+        assertTrue(receipt.contains("Type: Withdrawal") && receipt.contains("Amount: $20.0") && receipt.contains("Transaction Receipt"));
+    }
+
+    @Test
+    public void testTransactionReceiptTimestamp() {
+        Transaction transaction = new Transaction("Deposit", 100);
+
+        assertTrue(transaction.getReceipt().contains(transaction.getTimestamp().toString()));
+    }
+
+    @Test
+    public void testTransferReceipt() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        source.transfer(target, 40);
+
+        Transaction transaction = source.getTransactionHistory().get(1);
+
+        String receipt = transaction.getReceipt();
+
+        assertTrue(receipt.contains("Type: Transfer Out")
+            && receipt.contains("Amount: $40.0")
+            && receipt.contains("Transaction Receipt"));
     }
 }
