@@ -175,8 +175,9 @@ public class MainMenu {
         double amount = keyboardInput.nextDouble();
 
         try {
-            account.deposit(amount);
-            System.out.println("Deposit successful.");
+           account.deposit(amount);
+        System.out.println("Deposit successful.");
+        printReceipt(account);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid deposit amount.");
         }
@@ -208,6 +209,7 @@ public class MainMenu {
         try {
             source.transfer(target, amount);
             System.out.println("Transfer successful.");
+            printReceipt(source);
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed.");
         }
@@ -269,6 +271,7 @@ public class MainMenu {
         try {
             account.withdraw(amount);
             System.out.println("Withdraw successful.");
+            printReceipt(account);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdraw amount.");
         }
@@ -291,6 +294,11 @@ public class MainMenu {
                 + " | Balance: $" + account.getBalance()
             );
         }
+    public void printReceipt(BankAccount account) {
+        ArrayList<Transaction> history = account.getTransactionHistory();
+        Transaction latestTransaction = history.get(history.size() - 1);
+
+        System.out.println(latestTransaction.getReceipt());
     }
 
 
