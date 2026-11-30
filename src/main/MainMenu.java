@@ -1,12 +1,14 @@
 package main;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 10;
+    private static final int MAX_SELECTION = 11;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -26,9 +28,10 @@ public class MainMenu {
         System.out.println("5. View transaction history");
         System.out.println("6. Create new account");
         System.out.println("7. Close existing account");
-        System.out.println("8. Transfer between accounts");
-        System.out.println("9. Collect fees (admin)");
-        System.out.println("10. Add interest (admin)");
+        System.out.println("8. View all accounts and balances");
+        System.out.println("9. Transfer between accounts");
+        System.out.println("10. Collect fees (admin)");
+        System.out.println("11. Add interest (admin)");
 }
 
     public int getUserSelection(int max) {
@@ -64,12 +67,15 @@ public class MainMenu {
                 performCloseAccount();
                 break;
             case 8:
-                performTransfer();
+                performViewAllAccounts();
                 break;
             case 9:
-                performCollectFee();
+                performTransfer();
                 break;
             case 10:
+                performCollectFee();
+                break;
+            case 11:
                 performAddInterestPayment();
                 break;
             default:
@@ -272,6 +278,22 @@ public class MainMenu {
 
     }
 
+    public void performViewAllAccounts() {
+        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
+
+        if (accounts.isEmpty()) {
+            System.out.println("No accounts available.");
+            return;
+        }
+
+        System.out.println("Your accounts:");
+
+        for (BankAccount account : accounts) {
+            System.out.println(
+                "Account ID: " + account.getAccountID()
+                + " | Balance: $" + account.getBalance()
+            );
+        }
     public void printReceipt(BankAccount account) {
         ArrayList<Transaction> history = account.getTransactionHistory();
         Transaction latestTransaction = history.get(history.size() - 1);
