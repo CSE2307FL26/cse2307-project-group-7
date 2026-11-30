@@ -2,11 +2,13 @@ package main;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 10;
+    private static final int MAX_SELECTION = 12;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -29,6 +31,7 @@ public class MainMenu {
         System.out.println("8. Transfer between accounts");
         System.out.println("9. Collect fees (admin)");
         System.out.println("10. Add interest (admin)");
+        System.out.println("11. Filter transactions by date range");
 }
 
     public int getUserSelection(int max) {
@@ -71,6 +74,9 @@ public class MainMenu {
                 break;
             case 10:
                 performAddInterestPayment();
+                break;
+            case 11:
+                performFilterTransactionsByDateRange();
                 break;
             default:
                 System.out.println("Invalid selection.");
@@ -268,6 +274,47 @@ public class MainMenu {
         }
 
     }
+
+
+    public void performFilterTransactionsByDateRange() {
+        BankAccount account = selectAccount();
+
+        if (account == null) {
+            return;
+        }
+
+        keyboardInput.nextLine();
+
+        try {
+            System.out.print("Enter start date (YYYY-MM-DD): ");
+            LocalDate start =
+                LocalDate.parse(keyboardInput.nextLine().trim());
+
+            System.out.print("Enter end date (YYYY-MM-DD): ");
+            LocalDate end =
+                LocalDate.parse(keyboardInput.nextLine().trim());
+
+            ArrayList<Transaction> results =
+                account.getTransactionsByDateRange(start, end);
+
+            if (results.isEmpty()) {
+                System.out.println("No transactions found in that date range.");
+                return;
+            }
+
+            System.out.println("Matching transactions:");
+
+            for (Transaction transaction : results) {
+                System.out.println(transaction);
+            }
+
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date format. Use YYYY-MM-DD.");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid date range.");
+        }
+    }
+
 
 
     public void run() {

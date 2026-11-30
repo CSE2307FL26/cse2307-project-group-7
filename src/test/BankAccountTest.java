@@ -2,6 +2,10 @@
 package test;
 
 import main.BankAccount;
+import main.Transaction;
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -240,5 +244,51 @@ public void testTransferInvalidAmount() {
         assertEquals(100, account.getBalance(), 0.01);
         assertEquals(1, account.getTransactionHistory().size());
     }
+
+
+    @Test
+    public void testTransactionsWithinDateRange() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.withdraw(20);
+
+        LocalDate today = LocalDate.now();
+
+        ArrayList<Transaction> results = account.getTransactionsByDateRange(today, today);
+
+        assertEquals(2, results.size());
+    }
+
+    @Test
+    public void testTransactionsOutsideDateRange() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+
+        ArrayList<Transaction> results = account.getTransactionsByDateRange(yesterday, yesterday);
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testDateRangeNoMatches() {
+        BankAccount account = new BankAccount();
+
+        ArrayList<Transaction> results = account.getTransactionsByDateRange(LocalDate.now().minusDays(7), LocalDate.now());
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testInvalidDateRange() {
+        BankAccount account = new BankAccount();
+
+        LocalDate today = LocalDate.now();
+        LocalDate yesterday = today.minusDays(1);
+
+        assertThrows(IllegalArgumentException.class, () -> account.getTransactionsByDateRange(today, yesterday));
+    }
+
 
 }
