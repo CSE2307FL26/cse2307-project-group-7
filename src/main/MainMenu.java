@@ -1,12 +1,13 @@
 package main;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
-import java.io.IOException;
 
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
+    private static final int LOGOUT_SELECTION = 0;
     private static final int MAX_SELECTION = 10;
 
 	private Customer currentCustomer;
@@ -19,7 +20,7 @@ public class MainMenu {
 
     public void displayOptions() {
         System.out.println("Welcome to the 237 Bank App!");
-
+        System.out.println("0. Log out");
         System.out.println("1. Make a deposit");
         System.out.println("2. Exit the app");
         System.out.println("3. Withdraw from account");
@@ -33,17 +34,21 @@ public class MainMenu {
 }
 
     public int getUserSelection(int max) {
-        int selection = -1;
-        while (selection < 1 || selection > max) {
-            System.out.print("Please make a selection: ");
-            selection = keyboardInput.nextInt();
-        }
-        return selection;
+    int selection = -1;
+
+    while (selection < 0 || selection > max) {
+        System.out.print("Please make a selection: ");
+        selection = keyboardInput.nextInt();
     }
 
+    return selection;
+}
 
     public void processInput(int selection) {
         switch (selection) {
+            case LOGOUT_SELECTION:
+                System.out.println("Successfully logged out.");
+                break;
             case 1:
                 performDeposit();
                 break;
@@ -271,14 +276,23 @@ public class MainMenu {
     }
 
 
-    public void run() {
-        int selection = -1;
-        while (selection != EXIT_SELECTION) {
-            displayOptions();
-            selection = getUserSelection(MAX_SELECTION);
-            processInput(selection);
-        }
+    
+    public boolean run() {
+    int selection = -1;
+
+    while (selection != EXIT_SELECTION &&
+           selection != LOGOUT_SELECTION) {
+
+        displayOptions();
+        selection = getUserSelection(MAX_SELECTION);
+        processInput(selection);
     }
+
+    return selection == LOGOUT_SELECTION;
+}
+
+
+    
 
 public static void main(String[] args) {
     Scanner keyboardInput = new Scanner(System.in);
@@ -286,13 +300,21 @@ public static void main(String[] args) {
 
     try {
         CustomerDirectory directory = DataStorage.load(filename);
-
         LoginMenu loginMenu = new LoginMenu(directory, keyboardInput);
-        Customer customer = loginMenu.run();
 
-        if (customer != null) {
+        boolean running = true;
+
+        while (running) {
+            Customer customer = loginMenu.run();
+
+            if (customer == null) {
+                break;
+            }
+
             MainMenu bankApp = new MainMenu(customer, keyboardInput);
-            bankApp.run();
+            running = bankApp.run();
+
+            DataStorage.save(directory, filename);
         }
 
         DataStorage.save(directory, filename);
