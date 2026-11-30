@@ -2,10 +2,13 @@
 package test;
 
 import main.BankAccount;
+import main.Transaction;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+
 
 public class BankAccountTest {
 
@@ -240,5 +243,55 @@ public void testTransferInvalidAmount() {
         assertEquals(100, account.getBalance(), 0.01);
         assertEquals(1, account.getTransactionHistory().size());
     }
+
+        
+    @Test
+    public void testFilterTransactionsByType() {
+        BankAccount account = new BankAccount();
+
+        account.deposit(100);
+        account.withdraw(20);
+        account.deposit(50);
+
+        ArrayList<Transaction> results = account.getTransactionsByType("Deposit");
+
+        assertEquals(2, results.size());
+        assertEquals(100, results.get(0).getAmount(), 0.01);
+        assertEquals(50, results.get(1).getAmount(), 0.01);
+    }
+
+    @Test
+    public void testFilterByTypeNoMatches() {
+        BankAccount account = new BankAccount();
+
+        account.deposit(100);
+
+        ArrayList<Transaction> results = account.getTransactionsByType("Transfer In");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testFilterByTypeEmptyHistory() {
+        BankAccount account = new BankAccount();
+
+        ArrayList<Transaction> results = account.getTransactionsByType("Deposit");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testFilterByTypeCaseInsensitive() {
+        BankAccount account = new BankAccount();
+
+        account.deposit(100);
+        account.deposit(50);
+
+        ArrayList<Transaction> results = account.getTransactionsByType("deposit");
+
+        assertEquals(2, results.size());
+    }
+
+
 
 }

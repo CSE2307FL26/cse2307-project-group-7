@@ -6,7 +6,7 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
-    private static final int MAX_SELECTION = 10;
+    private static final int MAX_SELECTION = 12;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -29,6 +29,7 @@ public class MainMenu {
         System.out.println("8. Transfer between accounts");
         System.out.println("9. Collect fees (admin)");
         System.out.println("10. Add interest (admin)");
+        System.out.println("12. Filter transactions by type");
 }
 
     public int getUserSelection(int max) {
@@ -71,6 +72,10 @@ public class MainMenu {
                 break;
             case 10:
                 performAddInterestPayment();
+                break;
+
+            case 12:
+                performFilterTransactionsByType();
                 break;
             default:
                 System.out.println("Invalid selection.");
@@ -266,9 +271,45 @@ public class MainMenu {
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdraw amount.");
         }
+        
 
     }
 
+    public void performFilterTransactionsByType() {
+        BankAccount account = selectAccount();
+    
+        if (account == null) {
+            return;
+        }
+    
+        System.out.println("Available transaction types:");
+        System.out.println("Deposit");
+        System.out.println("Withdrawal");
+        System.out.println("Transfer In");
+        System.out.println("Transfer Out");
+        System.out.println("Fee");
+        System.out.println("Interest Payment");
+    
+        System.out.print("Enter transaction type: ");
+    
+        keyboardInput.nextLine();
+        String type = keyboardInput.nextLine().trim();
+    
+        ArrayList<Transaction> results =
+            account.getTransactionsByType(type);
+    
+        if (results.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+    
+        System.out.println("Matching transactions:");
+    
+        for (Transaction transaction : results) {
+            System.out.println(transaction);
+        }
+    }
+    
 
     public void run() {
         int selection = -1;
