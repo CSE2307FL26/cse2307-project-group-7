@@ -32,6 +32,7 @@ public class MainMenu {
         System.out.println("9. Collect fees (admin)");
         System.out.println("10. Add interest (admin)");
         System.out.println("11. Filter transactions by date range");
+        System.out.println("12. Filter transactions by type");
 }
 
     public int getUserSelection(int max) {
@@ -77,6 +78,9 @@ public class MainMenu {
                 break;
             case 11:
                 performFilterTransactionsByDateRange();
+
+            case 12:
+                performFilterTransactionsByType();
                 break;
             default:
                 System.out.println("Invalid selection.");
@@ -272,9 +276,45 @@ public class MainMenu {
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdraw amount.");
         }
+        
 
     }
 
+    public void performFilterTransactionsByType() {
+        BankAccount account = selectAccount();
+    
+        if (account == null) {
+            return;
+        }
+    
+        System.out.println("Available transaction types:");
+        System.out.println("Deposit");
+        System.out.println("Withdrawal");
+        System.out.println("Transfer In");
+        System.out.println("Transfer Out");
+        System.out.println("Fee");
+        System.out.println("Interest Payment");
+    
+        System.out.print("Enter transaction type: ");
+    
+        keyboardInput.nextLine();
+        String type = keyboardInput.nextLine().trim();
+    
+        ArrayList<Transaction> results =
+            account.getTransactionsByType(type);
+    
+        if (results.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+    
+        System.out.println("Matching transactions:");
+    
+        for (Transaction transaction : results) {
+            System.out.println(transaction);
+        }
+    }
+    
 
     public void performFilterTransactionsByDateRange() {
         BankAccount account = selectAccount();
