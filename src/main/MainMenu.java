@@ -2,6 +2,7 @@ package main;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.IOException;
 
 public class MainMenu {
 
@@ -279,14 +280,25 @@ public class MainMenu {
         }
     }
 
-    public static void main(String[] args) {
-        Scanner keyboardInput = new Scanner(System.in);
-        CustomerDirectory directory = new CustomerDirectory();
+public static void main(String[] args) {
+    Scanner keyboardInput = new Scanner(System.in);
+    String filename = "bank-data.ser";
+
+    try {
+        CustomerDirectory directory = DataStorage.load(filename);
+
         LoginMenu loginMenu = new LoginMenu(directory, keyboardInput);
         Customer customer = loginMenu.run();
-        if(customer!= null){
+
+        if (customer != null) {
             MainMenu bankApp = new MainMenu(customer, keyboardInput);
             bankApp.run();
         }
+
+        DataStorage.save(directory, filename);
+
+    } catch (IOException | ClassNotFoundException e) {
+        System.out.println("Unable to save or load bank data.");
     }
+}
 }

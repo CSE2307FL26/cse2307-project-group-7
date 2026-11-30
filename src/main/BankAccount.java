@@ -1,7 +1,11 @@
 package main;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class BankAccount {
+public class BankAccount implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private double balance;
     private ArrayList<Transaction> transactionHistory;
@@ -16,6 +20,10 @@ public class BankAccount {
     public int getAccountID() {
         return accountID;
     }
+    
+    public static void updateNextAccountID(int accountID) {
+    nextAccountID = Math.max(nextAccountID, accountID + 1);
+}
 
     public void deposit(double amount) {
         if (amount >= 0) {

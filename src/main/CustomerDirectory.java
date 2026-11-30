@@ -1,9 +1,13 @@
 package main;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class CustomerDirectory {
+public class CustomerDirectory implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     private HashMap<String, Customer> customers;
 
     public CustomerDirectory(){
