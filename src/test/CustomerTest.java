@@ -86,4 +86,41 @@ public class CustomerTest {
 
         assertFalse(result);
     }
+
+   @Test
+    public void testViewAllAccountBalances() {
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        BankAccount account2 = new BankAccount();
+
+        account1.deposit(100);
+        account2.deposit(200);
+
+        customer.addAccount(account1);
+        customer.addAccount(account2);
+
+        assertEquals(200, customer.listAccounts().get(1).getBalance(), 0.01);
+    }
+
+    @Test
+    public void testViewMultipleAccounts() {
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        BankAccount account2 = new BankAccount();
+
+        account1.deposit(100);
+        account2.deposit(200);
+
+        customer.addAccount(account1);
+        customer.addAccount(account2);
+
+        assertEquals(2, customer.listAccounts().size());
+    }
+
+    @Test
+    public void testViewNoAccounts() {
+        Customer customer = new Customer(1);
+
+        assertTrue(customer.listAccounts().isEmpty());
+    }
 }
