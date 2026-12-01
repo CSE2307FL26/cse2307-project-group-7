@@ -10,7 +10,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 12;
+    private static final int MAX_SELECTION = 13;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -36,6 +36,7 @@ public class MainMenu {
         System.out.println("10. Add interest (admin)");
         System.out.println("11. Filter transactions by date range");
         System.out.println("12. Filter transactions by type");
+        System.out.println("13. View all accounts and balances");
 }
 
     public int getUserSelection(int max) {
@@ -88,6 +89,9 @@ public class MainMenu {
 
             case 12:
                 performFilterTransactionsByType();
+                break;
+            case 13:
+                performViewAllAccounts();
                 break;
             default:
                 System.out.println("Invalid selection.");
@@ -188,6 +192,7 @@ public class MainMenu {
         try {
             account.deposit(amount);
             System.out.println("Deposit successful.");
+            printReceipt(account);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid deposit amount.");
         }
@@ -219,6 +224,7 @@ public class MainMenu {
         try {
             source.transfer(target, amount);
             System.out.println("Transfer successful.");
+            printReceipt(source);
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed.");
         }
@@ -280,6 +286,7 @@ public class MainMenu {
         try {
             account.withdraw(amount);
             System.out.println("Withdraw successful.");
+            printReceipt(account);
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdraw amount.");
         }
@@ -362,6 +369,32 @@ public class MainMenu {
         }
     }
 
+
+
+    public void performViewAllAccounts() {
+        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
+
+        if (accounts.isEmpty()) {
+            System.out.println("No accounts available.");
+            return;
+        }
+
+        System.out.println("Your accounts:");
+
+        for (BankAccount account : accounts) {
+            System.out.println(
+                "Account ID: " + account.getAccountID()
+                + " | Balance: $" + account.getBalance()
+            );
+        }
+    }
+
+    public void printReceipt(BankAccount account) {
+        ArrayList<Transaction> history = account.getTransactionHistory();
+        Transaction latestTransaction = history.get(history.size() - 1);
+
+        System.out.println(latestTransaction.getReceipt());
+    }
 
 
     public boolean run() {

@@ -46,4 +46,12 @@ public class Transaction implements Serializable {
     public String toString() {
         return type + ": $" + amount + " (" + timestamp + ")";
     }
+
+    public String getReceipt() {
+        return "----- Transaction Receipt -----\n"
+            + "Type: " + type + "\n"
+            + "Amount: $" + amount + "\n"
+            + "Date: " + timestamp + "\n"
+            + "-------------------------------";
+    }
 }
