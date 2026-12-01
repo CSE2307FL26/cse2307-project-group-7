@@ -2,10 +2,15 @@
 package test;
 
 import main.BankAccount;
+import main.Transaction;
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+
 
 public class BankAccountTest {
 
@@ -241,4 +246,101 @@ public void testTransferInvalidAmount() {
         assertEquals(1, account.getTransactionHistory().size());
     }
 
+
+    @Test
+    public void testTransactionsWithinDateRange() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.withdraw(20);
+
+        LocalDate today = LocalDate.now();
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByDateRange(today, today);
+
+        assertEquals(2, results.size());
+    }
+
+    @Test
+    public void testTransactionsOutsideDateRange() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByDateRange(yesterday, yesterday);
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testDateRangeNoMatches() {
+        BankAccount account = new BankAccount();
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByDateRange(
+                LocalDate.now().minusDays(7), LocalDate.now());
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testInvalidDateRange() {
+        BankAccount account = new BankAccount();
+
+        LocalDate today = LocalDate.now();
+        LocalDate yesterday = today.minusDays(1);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> account.getTransactionsByDateRange(today, yesterday));
+    }
+
+    @Test
+    public void testFilterTransactionsByType() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.withdraw(20);
+        account.deposit(50);
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByType("Deposit");
+
+        assertEquals(2, results.size());
+        assertEquals(100, results.get(0).getAmount(), 0.01);
+        assertEquals(50, results.get(1).getAmount(), 0.01);
+    }
+
+    @Test
+    public void testFilterByTypeNoMatches() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByType("Transfer In");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testFilterByTypeEmptyHistory() {
+        BankAccount account = new BankAccount();
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByType("Deposit");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testFilterByTypeCaseInsensitive() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.deposit(50);
+
+        ArrayList<Transaction> results =
+            account.getTransactionsByType("deposit");
+
+        assertEquals(2, results.size());
+    }
 }

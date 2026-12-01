@@ -1,7 +1,12 @@
 package main;
-import java.util.ArrayList;
 
-public class BankAccount {
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.time.LocalDate;
+
+public class BankAccount implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private double balance;
     private ArrayList<Transaction> transactionHistory;
@@ -16,6 +21,10 @@ public class BankAccount {
     public int getAccountID() {
         return accountID;
     }
+
+    public static void updateNextAccountID(int accountID) {
+    nextAccountID = Math.max(nextAccountID, accountID + 1);
+}
 
     public void deposit(double amount) {
         if (amount >= 0) {
@@ -88,5 +97,48 @@ public class BankAccount {
         );
     }
 
-}
 
+    public ArrayList<Transaction> getTransactionsByType(String type) {
+        ArrayList<Transaction> matchingTransactions = new ArrayList<>();
+
+        if (type == null) {
+            throw new IllegalArgumentException(
+                "Transaction type cannot be null."
+            );
+        }
+
+        for (Transaction transaction : transactionHistory) {
+            if (transaction.getType().equalsIgnoreCase(type)) {
+                matchingTransactions.add(transaction);
+            }
+        }
+
+        return matchingTransactions;
+    }
+
+
+    public ArrayList<Transaction> getTransactionsByDateRange(
+        LocalDate start, LocalDate end) {
+
+    if (start == null || end == null || start.isAfter(end)) {
+        throw new IllegalArgumentException("Invalid date range.");
+    }
+
+    ArrayList<Transaction> matchingTransactions = new ArrayList<>();
+
+    for (Transaction transaction : transactionHistory) {
+        LocalDate transactionDate =
+            transaction.getTimestamp().toLocalDate();
+
+        if (!transactionDate.isBefore(start)
+                && !transactionDate.isAfter(end)) {
+            matchingTransactions.add(transaction);
+        }
+    }
+
+    return matchingTransactions;
+    }
+
+
+
+    }
