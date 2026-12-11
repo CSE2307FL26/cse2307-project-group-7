@@ -10,7 +10,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 13;
+    private static final int MAX_SELECTION = 14;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -37,6 +37,7 @@ public class MainMenu {
         System.out.println("11. Filter transactions by date range");
         System.out.println("12. Filter transactions by type");
         System.out.println("13. View all accounts and balances");
+        System.out.println("14. Check total balance across all accounts");
 }
 
     public int getUserSelection(int max) {
@@ -92,6 +93,9 @@ public class MainMenu {
                 break;
             case 13:
                 performViewAllAccounts();
+                break;
+            case 14:
+                performCheckTotalBalance();
                 break;
             default:
                 System.out.println("Invalid selection.");
@@ -394,6 +398,18 @@ public class MainMenu {
         Transaction latestTransaction = history.get(history.size() - 1);
 
         System.out.println(latestTransaction.getReceipt());
+    }
+
+    public void performCheckTotalBalance(){
+        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
+        if (accounts.isEmpty()){
+            System.out.println("No accounts available");
+        }
+        else {
+            int numAccounts = accounts.size();
+            double totalBalance = currentCustomer.getTotalBalance();
+            System.out.println("Total balance across "+numAccounts + " accounts: $"+ totalBalance);
+        }
     }
 
 
