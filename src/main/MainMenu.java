@@ -331,13 +331,19 @@ public class MainMenu {
 
     }
 
+
     public void performFilterTransactionsByType() {
         BankAccount account = selectAccount();
-
+    
         if (account == null) {
             return;
         }
+    
+        String type = promptForTransactionType();
+        displayTransactions(account.getTransactionsByType(type));
+    }
 
+    private String promptForTransactionType() {
         System.out.println("Available transaction types:");
         System.out.println("Deposit");
         System.out.println("Withdrawal");
@@ -345,68 +351,58 @@ public class MainMenu {
         System.out.println("Transfer Out");
         System.out.println("Fee");
         System.out.println("Interest Payment");
-
+    
         System.out.print("Enter transaction type: ");
-
         keyboardInput.nextLine();
-        String type = keyboardInput.nextLine().trim();
-
-        ArrayList<Transaction> results =
-            account.getTransactionsByType(type);
-
-        if (results.isEmpty()) {
-            System.out.println("No matching transactions found.");
-            return;
-        }
-
-        System.out.println("Matching transactions:");
-
-        for (Transaction transaction : results) {
-            System.out.println(transaction);
-        }
+    
+        return keyboardInput.nextLine().trim();
     }
-
+        
 
     public void performFilterTransactionsByDateRange() {
         BankAccount account = selectAccount();
-
+    
         if (account == null) {
             return;
         }
-
+    
         keyboardInput.nextLine();
-
+    
         try {
-            System.out.print("Enter start date (YYYY-MM-DD): ");
-            LocalDate start =
-                LocalDate.parse(keyboardInput.nextLine().trim());
-
-            System.out.print("Enter end date (YYYY-MM-DD): ");
-            LocalDate end =
-                LocalDate.parse(keyboardInput.nextLine().trim());
-
-            ArrayList<Transaction> results =
-                account.getTransactionsByDateRange(start, end);
-
-            if (results.isEmpty()) {
-                System.out.println("No transactions found in that date range.");
-                return;
-            }
-
-            System.out.println("Matching transactions:");
-
-            for (Transaction transaction : results) {
-                System.out.println(transaction);
-            }
-
+            LocalDate start = promptForDate("start");
+            LocalDate end = promptForDate("end");
+    
+            displayTransactions(
+                account.getTransactionsByDateRange(start, end)
+            );
+    
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date format. Use YYYY-MM-DD.");
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid date range.");
         }
     }
+    
 
+    private LocalDate promptForDate(String dateType) {
+        System.out.print("Enter " + dateType + " date (YYYY-MM-DD): ");
+        return LocalDate.parse(keyboardInput.nextLine().trim());
+    }
+    
 
+    private void displayTransactions(ArrayList<Transaction> transactions) {
+        if (transactions.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+    
+        System.out.println("Matching transactions:");
+    
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+    }
+    
 
     public void performViewAllAccounts() {
         ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
