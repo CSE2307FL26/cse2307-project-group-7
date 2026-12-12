@@ -99,6 +99,7 @@ public class MainMenu {
 
 
 
+    
     public BankAccount selectAccount() {
         ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
 
@@ -107,17 +108,32 @@ public class MainMenu {
             return null;
         }
 
+        displayAccounts(accounts);
+        return findAccountById(accounts, promptForAccountId());
+    }
+
+    
+    private void displayAccounts(ArrayList<BankAccount> accounts) {
         System.out.println("Your accounts:");
 
         for (BankAccount account : accounts) {
-            System.out.println("Account ID: " + account.getAccountID() + " | Balance: $" + account.getBalance());
+            System.out.println(
+                "Account ID: " + account.getAccountID()
+                + " | Balance: $" + account.getBalance()
+            );
         }
+    }
 
+    private int promptForAccountId() {
         System.out.print("Enter your account ID: ");
-        int accountID = keyboardInput.nextInt();
+        return keyboardInput.nextInt();
+    }
+
+    private BankAccount findAccountById(
+            ArrayList<BankAccount> accounts, int accountId) {
 
         for (BankAccount account : accounts) {
-            if (account.getAccountID() == accountID) {
+            if (account.getAccountID() == accountId) {
                 return account;
             }
         }
