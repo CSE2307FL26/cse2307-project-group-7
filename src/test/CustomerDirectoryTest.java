@@ -1,8 +1,8 @@
 package test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
+
+
 
 import org.junit.Test;
 
@@ -71,4 +71,37 @@ public class CustomerDirectoryTest {
             //do nothing, test passes
         }
     }
+
+    
+    @Test
+    public void testRegisterNullCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.registerCustomer(null));
+    }
+
+    @Test
+    public void testRegisterDuplicateUsername() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        Customer first = new Customer(1, "user1", "password1");
+        Customer second = new Customer(2, "user1", "password2");
+
+        directory.registerCustomer(first);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.registerCustomer(second));
+    }
+
+    @Test
+    public void testRegisterCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "user1", "password1");
+
+        directory.registerCustomer(customer);
+
+        assertSame(customer, directory.getCustomers().get("user1"));
+    }
+
 }
