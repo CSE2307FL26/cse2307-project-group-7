@@ -213,28 +213,49 @@ public class MainMenu {
         }
     }
 
+
     public void performTransfer() {
-        if (currentCustomer.listAccounts().size() < 2) {
-            System.out.println("You need at least two accounts to transfer money.");
-        return;
+        if (!hasEnoughAccountsForTransfer()) {
+            return;
         }
-
-        System.out.println("Select source account:");
-        BankAccount source = selectAccount();
-
+    
+        BankAccount source = selectTransferAccount("source");
         if (source == null) {
             return;
         }
-
-        System.out.println("Select target account:");
-        BankAccount target = selectAccount();
-
+    
+        BankAccount target = selectTransferAccount("target");
         if (target == null) {
             return;
         }
+    
+        double amount = promptForTransferAmount();
+        executeTransfer(source, target, amount);
+    }
+    
+    private boolean hasEnoughAccountsForTransfer() {
+        if (currentCustomer.listAccounts().size() < 2) {
+            System.out.println(
+                "You need at least two accounts to transfer money."
+            );
+            return false;
+        }
 
+        return true;
+    }
+
+    private BankAccount selectTransferAccount(String accountType) {
+        System.out.println("Select " + accountType + " account:");
+        return selectAccount();
+    }
+
+    private double promptForTransferAmount() {
         System.out.print("Enter transfer amount: ");
-        double amount = keyboardInput.nextDouble();
+        return keyboardInput.nextDouble();
+    }
+
+    private void executeTransfer(
+            BankAccount source, BankAccount target, double amount) {
 
         try {
             source.transfer(target, amount);
@@ -244,6 +265,7 @@ public class MainMenu {
             System.out.println("Transfer failed.");
         }
     }
+
 
     public void performCollectFee() {
         BankAccount account = selectAccount();
