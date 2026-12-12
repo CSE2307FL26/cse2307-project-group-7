@@ -10,7 +10,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 14;
+    private static final int MAX_SELECTION = 15;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -38,6 +38,7 @@ public class MainMenu {
         System.out.println("12. Filter transactions by type");
         System.out.println("13. View all accounts and balances");
         System.out.println("14. Check total balance across all accounts");
+        System.out.println("15. Merge two accounts");
 }
 
     public int getUserSelection(int max) {
@@ -97,6 +98,10 @@ public class MainMenu {
             case 14:
                 performCheckTotalBalance();
                 break;
+            case 15:
+                performMergeAccounts();
+                break;
+            
             default:
                 System.out.println("Invalid selection.");
         }
@@ -411,6 +416,53 @@ public class MainMenu {
             System.out.println("Total balance across "+numAccounts + " accounts: $"+ totalBalance);
         }
     }
+
+
+    public void performMergeAccounts() {
+        if (currentCustomer.listAccounts().size() < 2) {
+            System.out.println("You need at least two accounts to merge.");
+            return;
+        }
+
+        BankAccount source = selectMergeAccount("source");
+        if (source == null) {
+            return;
+        }
+
+        BankAccount destination = selectMergeAccount("destination");
+        if (destination == null) {
+            return;
+        }
+
+        executeAccountMerge(source, destination);
+    }
+
+
+    private BankAccount selectMergeAccount(String accountType) {
+        System.out.println("Select " + accountType + " account:");
+        return selectAccount();
+    }
+
+    private void executeAccountMerge(
+            BankAccount source, BankAccount destination) {
+
+        try {
+            currentCustomer.mergeAccounts(source, destination);
+
+            System.out.println("Accounts merged successfully.");
+            System.out.println(
+                "Remaining account ID: " + destination.getAccountID()
+            );
+            System.out.println(
+                "New balance: $" + destination.getBalance()
+            );
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Unable to merge accounts: " + e.getMessage());
+        }
+    }
+
+
 
 
     public boolean run() {
