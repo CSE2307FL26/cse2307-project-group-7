@@ -64,4 +64,12 @@ public class Customer implements Serializable {
             throw new IllegalArgumentException();
         }
     }
+
+    public double getTotalBalance(){
+        double total = 0;
+        for(BankAccount account: accounts){
+            total+=account.getBalance();
+        }
+        return total;
+    }
 }

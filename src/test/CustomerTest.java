@@ -123,4 +123,32 @@ public class CustomerTest {
 
         assertTrue(customer.listAccounts().isEmpty());
     }
+
+    @Test 
+    public void testGetTotalBalanceNoAccounts(){
+        Customer customer = new Customer(1);
+        assertEquals(customer.getTotalBalance(), 0);
+    }
+
+    @Test 
+    public void testGetTotalBalanceOneAccount(){
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        account1.deposit(50);
+        customer.addAccount(account1);
+
+        assertEquals(customer.getTotalBalance(), 50);
+    }
+
+    public void testGetTotalBalanceMultipleAccounts(){
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        BankAccount account2 = new BankAccount();
+        account1.deposit(50);
+        account2.deposit(30);
+        customer.addAccount(account1);
+        customer.addAccount(account2);
+
+        assertEquals(customer.getTotalBalance(), 80);
+    }
 }
