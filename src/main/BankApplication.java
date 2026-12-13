@@ -37,7 +37,7 @@ public class BankApplication {
                 break;
             }
 
-            MainMenu bankApp = new MainMenu(customer, keyboardInput);
+            MainMenu bankApp = new MainMenu(customer, keyboardInput, directory);
             running = bankApp.run();
 
             saveDirectory(directory);
