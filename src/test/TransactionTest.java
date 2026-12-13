@@ -79,4 +79,5 @@ public class TransactionTest {
             && receipt.contains("Amount: $40.0")
             && receipt.contains("Transaction Receipt"));
     }
+
 }

@@ -14,18 +14,31 @@ public class CustomerDirectory implements Serializable {
         this.customers = new HashMap<>();
     }
 
-    public void registerCustomer(Customer customer){
+
+    public void registerCustomer(Customer customer) {
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                "Customer cannot be null."
+            );
+        }
+    
         String username = customer.getUsername();
-        if(customer == null || username == null){
-            throw new IllegalArgumentException();
+    
+        if (username == null) {
+            throw new IllegalArgumentException(
+                "Username cannot be null."
+            );
         }
-        if(customers.containsKey(username)){
-            throw new IllegalArgumentException("Username already taken");
+    
+        if (customers.containsKey(username)) {
+            throw new IllegalArgumentException(
+                "Username already taken."
+            );
         }
-        else {
-            customers.put(username, customer);
-        }
+    
+        customers.put(username, customer);
     }
+    
 
     public Customer login(String username, String password){
         Customer customer = customers.get(username);

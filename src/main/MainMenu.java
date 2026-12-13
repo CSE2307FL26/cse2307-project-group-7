@@ -1,6 +1,5 @@
 package main;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.time.LocalDate;
@@ -10,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 14;
+    private static final int MAX_SELECTION = 13;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -37,7 +36,6 @@ public class MainMenu {
         System.out.println("11. Filter transactions by date range");
         System.out.println("12. Filter transactions by type");
         System.out.println("13. View all accounts and balances");
-        System.out.println("14. Check total balance across all accounts");
 }
 
     public int getUserSelection(int max) {
@@ -94,9 +92,6 @@ public class MainMenu {
             case 13:
                 performViewAllAccounts();
                 break;
-            case 14:
-                performCheckTotalBalance();
-                break;
             default:
                 System.out.println("Invalid selection.");
         }
@@ -104,6 +99,7 @@ public class MainMenu {
 
 
 
+    
     public BankAccount selectAccount() {
         ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
 
@@ -112,17 +108,32 @@ public class MainMenu {
             return null;
         }
 
+        displayAccounts(accounts);
+        return findAccountById(accounts, promptForAccountId());
+    }
+
+    
+    private void displayAccounts(ArrayList<BankAccount> accounts) {
         System.out.println("Your accounts:");
 
         for (BankAccount account : accounts) {
-            System.out.println("Account ID: " + account.getAccountID() + " | Balance: $" + account.getBalance());
+            System.out.println(
+                "Account ID: " + account.getAccountID()
+                + " | Balance: $" + account.getBalance()
+            );
         }
+    }
 
+    private int promptForAccountId() {
         System.out.print("Enter your account ID: ");
-        int accountID = keyboardInput.nextInt();
+        return keyboardInput.nextInt();
+    }
+
+    private BankAccount findAccountById(
+            ArrayList<BankAccount> accounts, int accountId) {
 
         for (BankAccount account : accounts) {
-            if (account.getAccountID() == accountID) {
+            if (account.getAccountID() == accountId) {
                 return account;
             }
         }
@@ -202,28 +213,49 @@ public class MainMenu {
         }
     }
 
+
     public void performTransfer() {
-        if (currentCustomer.listAccounts().size() < 2) {
-            System.out.println("You need at least two accounts to transfer money.");
-        return;
+        if (!hasEnoughAccountsForTransfer()) {
+            return;
         }
-
-        System.out.println("Select source account:");
-        BankAccount source = selectAccount();
-
+    
+        BankAccount source = selectTransferAccount("source");
         if (source == null) {
             return;
         }
-
-        System.out.println("Select target account:");
-        BankAccount target = selectAccount();
-
+    
+        BankAccount target = selectTransferAccount("target");
         if (target == null) {
             return;
         }
+    
+        double amount = promptForTransferAmount();
+        executeTransfer(source, target, amount);
+    }
+    
+    private boolean hasEnoughAccountsForTransfer() {
+        if (currentCustomer.listAccounts().size() < 2) {
+            System.out.println(
+                "You need at least two accounts to transfer money."
+            );
+            return false;
+        }
 
+        return true;
+    }
+
+    private BankAccount selectTransferAccount(String accountType) {
+        System.out.println("Select " + accountType + " account:");
+        return selectAccount();
+    }
+
+    private double promptForTransferAmount() {
         System.out.print("Enter transfer amount: ");
-        double amount = keyboardInput.nextDouble();
+        return keyboardInput.nextDouble();
+    }
+
+    private void executeTransfer(
+            BankAccount source, BankAccount target, double amount) {
 
         try {
             source.transfer(target, amount);
@@ -233,6 +265,7 @@ public class MainMenu {
             System.out.println("Transfer failed.");
         }
     }
+
 
     public void performCollectFee() {
         BankAccount account = selectAccount();
@@ -298,13 +331,19 @@ public class MainMenu {
 
     }
 
+
     public void performFilterTransactionsByType() {
         BankAccount account = selectAccount();
-
+    
         if (account == null) {
             return;
         }
+    
+        String type = promptForTransactionType();
+        displayTransactions(account.getTransactionsByType(type));
+    }
 
+    private String promptForTransactionType() {
         System.out.println("Available transaction types:");
         System.out.println("Deposit");
         System.out.println("Withdrawal");
@@ -312,68 +351,58 @@ public class MainMenu {
         System.out.println("Transfer Out");
         System.out.println("Fee");
         System.out.println("Interest Payment");
-
+    
         System.out.print("Enter transaction type: ");
-
         keyboardInput.nextLine();
-        String type = keyboardInput.nextLine().trim();
-
-        ArrayList<Transaction> results =
-            account.getTransactionsByType(type);
-
-        if (results.isEmpty()) {
-            System.out.println("No matching transactions found.");
-            return;
-        }
-
-        System.out.println("Matching transactions:");
-
-        for (Transaction transaction : results) {
-            System.out.println(transaction);
-        }
+    
+        return keyboardInput.nextLine().trim();
     }
-
+        
 
     public void performFilterTransactionsByDateRange() {
         BankAccount account = selectAccount();
-
+    
         if (account == null) {
             return;
         }
-
+    
         keyboardInput.nextLine();
-
+    
         try {
-            System.out.print("Enter start date (YYYY-MM-DD): ");
-            LocalDate start =
-                LocalDate.parse(keyboardInput.nextLine().trim());
-
-            System.out.print("Enter end date (YYYY-MM-DD): ");
-            LocalDate end =
-                LocalDate.parse(keyboardInput.nextLine().trim());
-
-            ArrayList<Transaction> results =
-                account.getTransactionsByDateRange(start, end);
-
-            if (results.isEmpty()) {
-                System.out.println("No transactions found in that date range.");
-                return;
-            }
-
-            System.out.println("Matching transactions:");
-
-            for (Transaction transaction : results) {
-                System.out.println(transaction);
-            }
-
+            LocalDate start = promptForDate("start");
+            LocalDate end = promptForDate("end");
+    
+            displayTransactions(
+                account.getTransactionsByDateRange(start, end)
+            );
+    
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date format. Use YYYY-MM-DD.");
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid date range.");
         }
     }
+    
 
+    private LocalDate promptForDate(String dateType) {
+        System.out.print("Enter " + dateType + " date (YYYY-MM-DD): ");
+        return LocalDate.parse(keyboardInput.nextLine().trim());
+    }
+    
 
+    private void displayTransactions(ArrayList<Transaction> transactions) {
+        if (transactions.isEmpty()) {
+            System.out.println("No matching transactions found.");
+            return;
+        }
+    
+        System.out.println("Matching transactions:");
+    
+        for (Transaction transaction : transactions) {
+            System.out.println(transaction);
+        }
+    }
+    
 
     public void performViewAllAccounts() {
         ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
@@ -400,18 +429,6 @@ public class MainMenu {
         System.out.println(latestTransaction.getReceipt());
     }
 
-    public void performCheckTotalBalance(){
-        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
-        if (accounts.isEmpty()){
-            System.out.println("No accounts available");
-        }
-        else {
-            int numAccounts = accounts.size();
-            double totalBalance = currentCustomer.getTotalBalance();
-            System.out.println("Total balance across "+numAccounts + " accounts: $"+ totalBalance);
-        }
-    }
-
 
     public boolean run() {
     int selection = -1;
@@ -431,32 +448,5 @@ public class MainMenu {
 
 
 public static void main(String[] args) {
-    Scanner keyboardInput = new Scanner(System.in);
-    String filename = "bank-data.ser";
-
-    try {
-        CustomerDirectory directory = DataStorage.load(filename);
-        LoginMenu loginMenu = new LoginMenu(directory, keyboardInput);
-
-        boolean running = true;
-
-        while (running) {
-            Customer customer = loginMenu.run();
-
-            if (customer == null) {
-                break;
-            }
-
-            MainMenu bankApp = new MainMenu(customer, keyboardInput);
-            running = bankApp.run();
-
-            DataStorage.save(directory, filename);
-        }
-
-        DataStorage.save(directory, filename);
-
-    } catch (IOException | ClassNotFoundException e) {
-        System.out.println("Unable to save or load bank data.");
-    }
-}
-}
+    BankApplication.run();
+}}
