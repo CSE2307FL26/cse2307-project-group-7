@@ -46,13 +46,14 @@ public class BankAccount implements Serializable {
     }
 
     public void collectFee(double amount) {
-        if (amount <= 0 || amount > balance) {
+        if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
             throw new IllegalArgumentException("Invalid fee amount");
         }
+    
         balance -= amount;
         transactionHistory.add(new Transaction("Fee", amount));
     }
-
+    
    public void addInterestPayment(double amount) {
     if (!Double.isFinite(amount) || amount <= 0) {
         throw new IllegalArgumentException(
@@ -81,6 +82,7 @@ public class BankAccount implements Serializable {
         if (amount <= 0 || !Double.isFinite(amount)) {
             throw new IllegalArgumentException();
         }
+        
 
         if (amount > this.balance) {
             throw new IllegalArgumentException();

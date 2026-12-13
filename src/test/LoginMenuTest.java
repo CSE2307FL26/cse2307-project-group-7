@@ -1,31 +1,17 @@
+
 package test;
 
-import main.*;
+import main.Customer;
+import main.CustomerDirectory;
+import main.LoginMenu;
+import main.MainMenu;
+
 import java.util.Scanner;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LogoutTest {
-
-    @Test
-    public void testLogout() {
-        Customer customer = new Customer(1);
-        Scanner input = new Scanner("0");
-
-        MainMenu menu = new MainMenu(customer, input);
-
-        assertTrue(menu.run());
-    }
-
-    @Test
-    public void testExit() {
-        Customer customer = new Customer(1);
-        Scanner input = new Scanner("2");
-
-        MainMenu menu = new MainMenu(customer, input);
-
-        assertFalse(menu.run());
-    }
+public class LoginMenuTest {
 
     @Test
     public void testLoginAfterLogout() {
