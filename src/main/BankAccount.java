@@ -3,6 +3,7 @@ package main;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.Comparator;
 
 public class BankAccount implements Serializable {
 
@@ -140,6 +141,24 @@ public class BankAccount implements Serializable {
 
     return matchingTransactions;
     }
+
+
+    public void mergeFrom(BankAccount source) {
+        if (source == null || source == this) {
+            throw new IllegalArgumentException("Invalid source account.");
+        }
+
+        balance += source.balance;
+        transactionHistory.addAll(source.transactionHistory);
+
+        transactionHistory.sort(
+            Comparator.comparing(Transaction::getTimestamp)
+        );
+
+        source.balance = 0;
+        source.transactionHistory.clear();
+    }
+
 
 
 

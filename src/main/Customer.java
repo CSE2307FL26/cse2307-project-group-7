@@ -72,4 +72,23 @@ public class Customer implements Serializable {
         }
         return total;
     }
+
+    public void mergeAccounts(BankAccount source, BankAccount destination) {
+        if (source == null || destination == null ||
+            source == destination) {
+            throw new IllegalArgumentException("Invalid accounts.");
+        }
+    
+        if (!accounts.contains(source) ||
+            !accounts.contains(destination)) {
+            throw new IllegalArgumentException(
+                "Customer must own both accounts."
+            );
+        }
+    
+        destination.mergeFrom(source);
+        accounts.remove(source);
+    }
+    
+
 }
