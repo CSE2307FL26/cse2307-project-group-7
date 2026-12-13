@@ -415,4 +415,73 @@ public void testTransferInvalidAmount() {
         assertEquals(100, account.getBalance(), 0.01);
     }
 
+    @Test
+    public void testNewAccountNotFrozen() {
+    BankAccount account = new BankAccount();
+
+    assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testFreezeAccount() {
+        BankAccount account = new BankAccount();
+
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testFreezeAccountTwice() {
+        BankAccount account = new BankAccount();
+
+        account.freezeAccount();
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testFrozenAccountCannotDeposit() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> account.deposit(100));
+    }
+
+    @Test
+    public void testFrozenAccountCannotWithdraw() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> account.withdraw(50));
+    }
+
+    @Test
+    public void testFrozenAccountCannotTransfer() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        source.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> source.transfer(target, 50));
+    }
+
+    @Test
+    public void testTransferIntoFrozenAccount() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        target.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> source.transfer(target, 50));
+    }
+
 }

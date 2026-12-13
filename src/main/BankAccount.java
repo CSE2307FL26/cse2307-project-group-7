@@ -1,8 +1,8 @@
 package main;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 
 public class BankAccount implements Serializable {
@@ -13,6 +13,7 @@ public class BankAccount implements Serializable {
     private ArrayList<Transaction> transactionHistory;
     private static int nextAccountID = 1;
     private int accountID;
+    private boolean frozen = false;
 
     public BankAccount() {
         this.balance = 0;
@@ -28,6 +29,9 @@ public class BankAccount implements Serializable {
 }
 
     public void deposit(double amount) {
+        if (frozen) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (amount >= 0) {
             this.balance += amount;
             transactionHistory.add(new Transaction("Deposit", amount));
@@ -37,6 +41,9 @@ public class BankAccount implements Serializable {
     }
 
     public void withdraw(double amount) {
+        if (frozen) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (amount >= 0) {
             this.balance -= amount;
             transactionHistory.add(new Transaction("Withdrawal", amount));
@@ -75,6 +82,9 @@ public class BankAccount implements Serializable {
 
 
     public void transfer(BankAccount target, double amount) {
+        if (this.frozen || (target != null && target.isFrozen())) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (target == null || target == this) {
             throw new IllegalArgumentException();
         }
@@ -159,7 +169,11 @@ public class BankAccount implements Serializable {
         source.transactionHistory.clear();
     }
 
-
-
-
+    public void freezeAccount() {
+    frozen = true;
     }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+}
