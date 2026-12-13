@@ -31,12 +31,12 @@ public class LoginMenuTest {
 
         assertEquals(customer1, loginMenu.run());
 
-        MainMenu firstMenu = new MainMenu(customer1, input);
+        MainMenu firstMenu = new MainMenu(customer1, input, directory);
         assertTrue(firstMenu.run());
 
         assertEquals(customer2, loginMenu.run());
 
-        MainMenu secondMenu = new MainMenu(customer2, input);
+        MainMenu secondMenu = new MainMenu(customer2, input, directory);
         assertFalse(secondMenu.run());
     }
 }

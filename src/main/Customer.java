@@ -37,6 +37,14 @@ public class Customer implements Serializable {
         return password;
     }
 
+    public void setUsername(String newUsername){
+        this.username = newUsername;
+    }
+
+    public void setPassword(String newPassword){
+        this.password = newPassword;
+    }
+
     public void addAccount(BankAccount account){
         accounts.add(account);
     }

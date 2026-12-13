@@ -53,6 +53,28 @@ public class CustomerDirectory implements Serializable {
         }
     }
 
+    public void changeUsername(Customer customer, String newUsername){
+        if (newUsername == null || newUsername.isBlank()){
+            throw new IllegalArgumentException("New username cannot be null or blank");
+        }
+        if(customers.containsKey(newUsername)){
+            throw new IllegalArgumentException("Username already taken");
+        }
+        customers.remove(customer.getUsername());
+        customer.setUsername(newUsername);
+        customers.put(newUsername,customer);
+    }
+
+    public void changePassword(Customer customer, String newPassword){
+        if (newPassword == null || newPassword.isBlank()){
+            throw new IllegalArgumentException("New password cannot be null or blank");
+        }
+        if(newPassword.equals(customer.getPassword())){
+            throw new IllegalArgumentException("New password cannot be the same as the old password");
+        }
+        customer.setPassword(newPassword);
+    }
+
     public HashMap<String, Customer> getCustomers(){
         return customers;
     }

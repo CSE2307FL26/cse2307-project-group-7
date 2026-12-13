@@ -9,14 +9,16 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 16;
+    private static final int MAX_SELECTION = 18;
 
+    private CustomerDirectory directory;
 	private Customer currentCustomer;
     private Scanner keyboardInput;
 
-    public MainMenu(Customer customer, Scanner keyboardInput) {
+    public MainMenu(Customer customer, Scanner keyboardInput, CustomerDirectory directory) {
         this.currentCustomer = customer;
         this.keyboardInput = keyboardInput;
+        this.directory = directory;
     }
 
     public void displayOptions() {
@@ -39,6 +41,8 @@ public class MainMenu {
         System.out.println("14. Check total balance across all accounts");
         System.out.println("15. Merge two accounts");
         System.out.println("16. Freeze bank account");
+        System.out.println("17. Change username");
+        System.out.println("18. Change password");
 }
 
     public int getUserSelection(int max) {
@@ -103,6 +107,12 @@ public class MainMenu {
                 break;
             case 16:
                 performFreezeAccount();
+                break;
+            case 17:
+                performChangeUsername();
+                break;
+            case 18:
+                performChangePassword();
                 break;
             
             default:
@@ -490,6 +500,40 @@ public class MainMenu {
 
         } catch (IllegalArgumentException e) {
             System.out.println("Unable to merge accounts: " + e.getMessage());
+        }
+    }
+
+    public void performCheckTotalBalance(){
+        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
+        if (accounts.isEmpty()){
+            System.out.println("No accounts available");
+        }
+        else {
+            int numAccounts = accounts.size();
+            double totalBalance = currentCustomer.getTotalBalance();
+            System.out.println("Total balance across "+numAccounts + " accounts: $"+ totalBalance);
+    }
+}
+
+    public void performChangeUsername(){
+        System.out.println("Enter new username:");
+        String newUsername = keyboardInput.next();
+        try{
+            directory.changeUsername(currentCustomer, newUsername);
+            System.out.println("Username changed to " + newUsername);
+        } catch (IllegalArgumentException e){
+            System.out.println("Unable to change username: " + e.getMessage());
+        }
+    }
+
+    public void performChangePassword(){
+        System.out.println("Enter new password:");
+        String newPassword = keyboardInput.next();
+        try{
+            directory.changePassword(currentCustomer, newPassword);
+            System.out.println("Password changed successfully.");
+        } catch (IllegalArgumentException e){
+            System.out.println("Unable to change password: " + e.getMessage());
         }
     }
 
