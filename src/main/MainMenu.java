@@ -9,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 15;
+    private static final int MAX_SELECTION = 16;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -38,6 +38,7 @@ public class MainMenu {
         System.out.println("13. View all accounts and balances");
         System.out.println("14. Check total balance across all accounts");
         System.out.println("15. Merge two accounts");
+        System.out.println("16. Freeze bank account");
 }
 
     public int getUserSelection(int max) {
@@ -99,6 +100,9 @@ public class MainMenu {
                 break;
             case 15:
                 performMergeAccounts();
+                break;
+            case 16:
+                performFreezeAccount();
                 break;
             
             default:
@@ -217,6 +221,8 @@ public class MainMenu {
             account.deposit(amount);
             System.out.println("Deposit successful.");
             printReceipt(account);
+        }catch (IllegalStateException e) {
+            System.out.println("Transaction denied: Account is frozen.");
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid deposit amount.");
         }
@@ -263,13 +269,15 @@ public class MainMenu {
         return keyboardInput.nextDouble();
     }
 
-    private void executeTransfer(
-            BankAccount source, BankAccount target, double amount) {
+    private void executeTransfer(BankAccount source, BankAccount target, double amount) {
+
 
         try {
             source.transfer(target, amount);
             System.out.println("Transfer successful.");
             printReceipt(source);
+        } catch (IllegalStateException e) {
+            System.out.println("Transaction denied: Account is frozen.");
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed.");
         }
@@ -333,6 +341,8 @@ public class MainMenu {
             account.withdraw(amount);
             System.out.println("Withdraw successful.");
             printReceipt(account);
+        } catch (IllegalStateException e) {
+            System.out.println("Transaction denied: Account is frozen.");
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid withdraw amount.");
         }
@@ -489,20 +499,33 @@ public class MainMenu {
     public boolean run() {
     int selection = -1;
 
-    while (selection != EXIT_SELECTION &&
-           selection != LOGOUT_SELECTION) {
+        while (selection != EXIT_SELECTION &&
+            selection != LOGOUT_SELECTION) {
 
-        displayOptions();
-        selection = getUserSelection(MAX_SELECTION);
-        processInput(selection);
+            displayOptions();
+            selection = getUserSelection(MAX_SELECTION);
+            processInput(selection);
+        }
+
+        return selection == LOGOUT_SELECTION;
+        }
+
+    public void performFreezeAccount() {
+        BankAccount account = selectAccount();
+
+        if (account == null) {
+            return;
+        }
+
+        if (account.isFrozen()) {
+            System.out.println("Account is already frozen.");
+            return;
+        }
+
+        account.freezeAccount();
+        System.out.println("Account frozen successfully.");
     }
 
-    return selection == LOGOUT_SELECTION;
-}
-
-
-
-
-public static void main(String[] args) {
-    BankApplication.run();
+    public static void main(String[] args) {
+        BankApplication.run();
 }}
