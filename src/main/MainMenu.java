@@ -100,7 +100,7 @@ public class MainMenu {
                 performViewAllAccounts();
                 break;
             case 14:
-                //performCheckTotalBalance();
+                performCheckTotalBalance();
                 break;
             case 15:
                 performMergeAccounts();
@@ -502,6 +502,18 @@ public class MainMenu {
             System.out.println("Unable to merge accounts: " + e.getMessage());
         }
     }
+
+    public void performCheckTotalBalance(){
+        ArrayList<BankAccount> accounts = currentCustomer.listAccounts();
+        if (accounts.isEmpty()){
+            System.out.println("No accounts available");
+        }
+        else {
+            int numAccounts = accounts.size();
+            double totalBalance = currentCustomer.getTotalBalance();
+            System.out.println("Total balance across "+numAccounts + " accounts: $"+ totalBalance);
+    }
+}
 
     public void performChangeUsername(){
         System.out.println("Enter new username:");
