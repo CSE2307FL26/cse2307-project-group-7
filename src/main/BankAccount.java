@@ -173,7 +173,13 @@ public class BankAccount implements Serializable {
     frozen = true;
     }
 
+    public void unfreezeAccount() {
+    frozen = false;
+    }
+
     public boolean isFrozen() {
         return frozen;
     }
+
+
 }

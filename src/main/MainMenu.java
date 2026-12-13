@@ -9,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 16;
+    private static final int MAX_SELECTION = 17;
 
 	private Customer currentCustomer;
     private Scanner keyboardInput;
@@ -39,6 +39,7 @@ public class MainMenu {
         System.out.println("14. Check total balance across all accounts");
         System.out.println("15. Merge two accounts");
         System.out.println("16. Freeze bank account");
+        System.out.println("17. Unfreeze bank account");
 }
 
     public int getUserSelection(int max) {
@@ -104,6 +105,9 @@ public class MainMenu {
             case 16:
                 performFreezeAccount();
                 break;
+            case 17:
+            performUnfreezeAccount();
+            break;
             
             default:
                 System.out.println("Invalid selection.");
@@ -524,6 +528,22 @@ public class MainMenu {
 
         account.freezeAccount();
         System.out.println("Account frozen successfully.");
+    }
+
+    public void performUnfreezeAccount() {
+        BankAccount account = selectAccount();
+
+        if (account == null) {
+            return;
+        }
+
+        if (!account.isFrozen()) {
+            System.out.println("Account is not frozen.");
+            return;
+        }
+
+        account.unfreezeAccount();
+        System.out.println("Account unfrozen successfully.");
     }
 
     public static void main(String[] args) {
