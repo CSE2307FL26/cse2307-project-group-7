@@ -41,6 +41,7 @@ public class MainMenu {
         System.out.println("14. Check total balance across all accounts");
         System.out.println("15. Merge two accounts");
         System.out.println("16. Freeze bank account");
+        System.out.println("17. Unfreeze bank account");
         System.out.println("17. Change username");
         System.out.println("18. Change password");
 }
@@ -109,6 +110,8 @@ public class MainMenu {
                 performFreezeAccount();
                 break;
             case 17:
+            performUnfreezeAccount();
+            break;
                 performChangeUsername();
                 break;
             case 18:
@@ -568,6 +571,22 @@ public class MainMenu {
 
         account.freezeAccount();
         System.out.println("Account frozen successfully.");
+    }
+
+    public void performUnfreezeAccount() {
+        BankAccount account = selectAccount();
+
+        if (account == null) {
+            return;
+        }
+
+        if (!account.isFrozen()) {
+            System.out.println("Account is not frozen.");
+            return;
+        }
+
+        account.unfreezeAccount();
+        System.out.println("Account unfrozen successfully.");
     }
 
     public static void main(String[] args) {
