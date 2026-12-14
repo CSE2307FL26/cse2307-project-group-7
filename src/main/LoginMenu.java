@@ -2,18 +2,16 @@ package main;
 
 import java.util.Scanner;
 
-public class LoginMenu {
+public class LoginMenu extends Menu {
     private static final int LOGIN_SELECTION = 1;
     private static final int CREATE_USER_SELECTION = 2;
     private static final int EXIT_SELECTION = 3;
     private static final int MAX_SELECTION = 3;
-    private Scanner keyboardInput;
-    private CustomerDirectory directory;
+
     private Customer loggedInCustomer;
 
-    public LoginMenu(CustomerDirectory directory, Scanner keyboardInput){
-        this.directory = directory;
-        this.keyboardInput = keyboardInput;
+    public LoginMenu(CustomerDirectory directory, Scanner keyboardInput) {
+    super(keyboardInput, directory);
     }
 
     public void displayLoginPrompt(){
@@ -56,14 +54,6 @@ public class LoginMenu {
         }
     }
 
-    public int getUserSelection(int max) {
-        int selection = -1;
-        while (selection < 1 || selection > max) {
-            System.out.print("Please make a selection: ");
-            selection = keyboardInput.nextInt();
-        }
-        return selection;
-    }
     public void processInput(int selection){
         switch (selection) {
             case LOGIN_SELECTION:

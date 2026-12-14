@@ -218,6 +218,8 @@ public class BankAccount implements Serializable {
             throw new IllegalArgumentException("Nickname cannot be blank.");
         }
         this.nickname = nickname.strip();
+    }
+    
     public ArrayList<Transaction> getTransactionsByAmountRange(
             double minimum, double maximum) {
         validateAmountRange(minimum, maximum);
