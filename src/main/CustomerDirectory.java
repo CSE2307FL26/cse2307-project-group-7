@@ -15,12 +15,24 @@ public class CustomerDirectory implements Serializable {
 
     //customer registration
 
+    public int getNextCustomerID() {
+        int highestID = 0;
+
+        for (Customer customer : customers.values()) {
+            highestID = Math.max(highestID, customer.getCustomerID());
+        }
+
+        return highestID + 1;
+    }
+
+
     public void registerCustomer(Customer customer) {
         validateRegistration(customer);
         customers.put(customer.getUsername(), customer);
     }
 
     //auth
+
 
     public Customer login(String username, String password) {
         Customer customer = customers.get(username);

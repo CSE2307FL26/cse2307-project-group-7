@@ -3,7 +3,6 @@ package main;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Scanner;
 
 public class TransactionMenu extends Menu {
 
@@ -11,7 +10,7 @@ public class TransactionMenu extends Menu {
     private final AccountManagementMenu accountMenu;
 
     public TransactionMenu(Customer customer,
-                       AccountManagementMenu accountMenu) {
+    AccountManagementMenu accountMenu) {
     super(accountMenu.keyboardInput, accountMenu.directory);
     this.currentCustomer = customer;
     this.accountMenu = accountMenu;

@@ -10,8 +10,8 @@ import main.CustomerDirectory;
 
 
 public class CustomerDirectoryTest {
-    
-    @Test 
+
+    @Test
     public void testRegisterCustomerValidUsername(){
         CustomerDirectory directory = new CustomerDirectory();
         Customer customer = new Customer(1, "testuser", "testPassword");
@@ -33,7 +33,7 @@ public class CustomerDirectoryTest {
         }
     }
 
-    @Test 
+    @Test
     public void testValidLogin(){
         CustomerDirectory directory = new CustomerDirectory();
         Customer customer1 = new Customer(1, "testuser", "testPassword1");
@@ -57,7 +57,7 @@ public class CustomerDirectoryTest {
         }
     }
 
-    @Test 
+    @Test
     public void testInvalidLoginWrongPassword(){
         CustomerDirectory directory = new CustomerDirectory();
         Customer customer1 = new Customer(1, "testuser", "testPassword1");
@@ -71,7 +71,7 @@ public class CustomerDirectoryTest {
         }
     }
 
-    
+
     @Test
     public void testRegisterNullCustomer() {
         CustomerDirectory directory = new CustomerDirectory();
@@ -218,6 +218,25 @@ public class CustomerDirectoryTest {
 
         assertThrows(IllegalArgumentException.class,
             () -> directory.createJointAccount("first", "missing"));
+    }
+
+    @Test
+    public void testNextCustomerIDWithNonconsecutiveIDs() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        directory.registerCustomer(new Customer(1, "alice", "pass1"));
+        directory.registerCustomer(new Customer(4, "bob", "pass2"));
+        directory.registerCustomer(new Customer(2, "charlie", "pass3"));
+
+        assertEquals(5, directory.getNextCustomerID());
+    }
+
+
+    @Test
+    public void testNextCustomerIDForEmptyDirectory() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        assertEquals(1, directory.getNextCustomerID());
     }
 
 
