@@ -9,8 +9,10 @@ public class BankAccount implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    
     private double balance;
     private ArrayList<Transaction> transactionHistory;
+    private ArrayList<Integer> ownerIDs = new ArrayList<>();
     private static int nextAccountID = 1;
     private int accountID;
     private boolean frozen = false;
@@ -25,9 +27,33 @@ public class BankAccount implements Serializable {
         return accountID;
     }
 
+
+    public void addOwner(int customerID) {
+        if (ownerIDs == null) {
+            ownerIDs = new ArrayList<>();
+        }
+
+        if (ownerIDs.contains(customerID)) {
+            throw new IllegalArgumentException(
+                "Customer already owns this account."
+            );
+        }
+
+        ownerIDs.add(customerID);
+    }
+
+    public boolean hasOwner(int customerID) {
+        return ownerIDs != null && ownerIDs.contains(customerID);
+    }
+
+    public boolean isJointAccount() {
+        return ownerIDs != null && ownerIDs.size() > 1;
+    }
+
+
     public static void updateNextAccountID(int accountID) {
     nextAccountID = Math.max(nextAccountID, accountID + 1);
-}
+    }
 
     public void deposit(double amount) {
         if (frozen) {
@@ -155,9 +181,9 @@ public class BankAccount implements Serializable {
 
 
     public void mergeFrom(BankAccount source) {
-        if (source == null || source == this) {
-            throw new IllegalArgumentException("Invalid source account.");
-        }
+        if (source == null || source == this || source.isJointAccount() || this.isJointAccount()) {
+        throw new IllegalArgumentException("Invalid source account.");
+    }
 
         balance += source.balance;
         transactionHistory.addAll(source.transactionHistory);
@@ -192,6 +218,25 @@ public class BankAccount implements Serializable {
             throw new IllegalArgumentException("Nickname cannot be blank.");
         }
         this.nickname = nickname.strip();
+    public ArrayList<Transaction> getTransactionsByAmountRange(
+            double minimum, double maximum) {
+        validateAmountRange(minimum, maximum);
+        ArrayList<Transaction> matches = new ArrayList<>();
+        for (Transaction transaction : transactionHistory) {
+            double amount = transaction.getAmount();
+            if (amount >= minimum && amount <= maximum) {
+                matches.add(transaction);
+            }
+        }
+        return matches;
+    }
+
+    private void validateAmountRange(double minimum, double maximum) {
+        if (!Double.isFinite(minimum) || !Double.isFinite(maximum)
+                || minimum < 0 || minimum > maximum) {
+            throw new IllegalArgumentException(
+                "Use non-negative amounts with the minimum no greater than the maximum.");
+        }
     }
 
 }

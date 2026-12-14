@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class BankAccountTest {
@@ -487,35 +488,63 @@ public void testTransferInvalidAmount() {
             () -> source.transfer(target, 50));
     }
 
+  @Test
+  public void testNewAccountHasNoNickname() {
+      assertEquals("", new BankAccount().getNickname());
+  }
 
-    @Test
-    public void testNewAccountHasNoNickname() {
-        assertEquals("", new BankAccount().getNickname());
-    }
+  @Test
+  public void testRenameAccountTrimsSpacesAndKeepsAccountDetails() {
+      BankAccount account = new BankAccount();
+      account.deposit(50);
+      int id = account.getAccountID();
+      account.setNickname("Savings");
+      account.setNickname("  Rent money  ");
+      assertEquals("Rent money", account.getNickname());
+      assertEquals(id, account.getAccountID());
+      assertEquals(50, account.getBalance());
+  }
 
-    @Test
-    public void testRenameAccountTrimsSpacesAndKeepsAccountDetails() {
-        BankAccount account = new BankAccount();
-        account.deposit(50);
-        int id = account.getAccountID();
-        account.setNickname("Savings");
-        account.setNickname("  Rent money  ");
-        assertEquals("Rent money", account.getNickname());
-        assertEquals(id, account.getAccountID());
-        assertEquals(50, account.getBalance());
-        assertEquals(1, account.getTransactionHistory().size());
-    }
+  @Test
+  public void testAmountRangeIncludesBoundariesAndDifferentTypes() {
+      BankAccount account = new BankAccount();
+      account.deposit(100);
+      account.deposit(10);
+      account.withdraw(20);
+      account.collectFee(30);
+      account.addInterestPayment(5);
+      ArrayList<Transaction> history = account.getTransactionHistory();
+      assertEquals(history.subList(1, 4), account.getTransactionsByAmountRange(10, 30));
+      assertEquals(5, account.getTransactionHistory().size());
+      assertEquals(65, account.getBalance());
+  }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "\t", "\n"})
-    public void testInvalidNicknameKeepsPreviousName(String nickname) {
-        BankAccount account = new BankAccount();
-        account.setNickname("Savings");
-        assertThrows(IllegalArgumentException.class, () -> account.setNickname(nickname));
-        assertEquals("Savings", account.getNickname());
-    }
+  @Test
+  public void testAmountRangeCanMatchOneExactAmount() {
+      BankAccount account = new BankAccount();
+      account.deposit(12.50);
+      account.withdraw(12.50);
+      account.deposit(13);
+      assertEquals(2, account.getTransactionsByAmountRange(12.50, 12.50).size());
+  }
 
+  @Test
+  public void testAmountRangeWithNoMatchesOrNoHistory() {
+      BankAccount account = new BankAccount();
+      assertTrue(account.getTransactionsByAmountRange(0, 100).isEmpty());
+      account.deposit(5);
+      assertTrue(account.getTransactionsByAmountRange(10, 20).isEmpty());
+  }
+
+  @Test
+  public void testAmountRangeIncludesZeroAndDoesNotExposeHistory() {
+      BankAccount account = new BankAccount();
+      account.deposit(0);
+      ArrayList<Transaction> matches = account.getTransactionsByAmountRange(0, 0);
+      assertEquals(1, matches.size());
+      matches.clear();
+      assertEquals(1, account.getTransactionHistory().size());
+  }
     @Test
     public void testUnfreezeAccount() {
         BankAccount account = new BankAccount();

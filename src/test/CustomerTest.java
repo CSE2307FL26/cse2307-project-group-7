@@ -223,4 +223,18 @@ public class CustomerTest {
         assertEquals(200, unowned.getBalance(), 0.01);
     }
 
+    @Test
+    public void testCannotCloseJointAccount() {
+        Customer first = new Customer(1);
+        Customer second = new Customer(2);
+        BankAccount account = new BankAccount();
+
+        first.addAccount(account);
+        second.addAccount(account);
+
+        assertFalse(first.removeAccount(0));
+        assertEquals(1, first.listAccounts().size());
+        assertEquals(1, second.listAccounts().size());
+    }
+
 }

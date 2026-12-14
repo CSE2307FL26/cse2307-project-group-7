@@ -9,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 21;
+    private static final int MAX_SELECTION = 22;
 
     private CustomerDirectory directory;
 	private Customer currentCustomer;
@@ -45,6 +45,8 @@ public class MainMenu {
         System.out.println("18. Change username");
         System.out.println("19. Change password");
         System.out.println("21. Rename account");
+        System.out.println("20. Create joint account");
+        System.out.println("22. Filter transactions by amount");
 }
 
     public int getUserSelection(int max) {
@@ -119,9 +121,14 @@ public class MainMenu {
             case 19:
                 performChangePassword();
                 break;
+            case 20:
+                performCreateJointAccount();
+                break;
             
             case 21:
                 performRenameAccount();
+            case 22:
+                performFilterTransactionsByAmount();
                 break;
 
             default:
@@ -572,22 +579,51 @@ public class MainMenu {
         account.freezeAccount();
         System.out.println("Account frozen successfully.");
     }
+public void performRenameAccount() {
+    BankAccount account = selectAccount();
 
-    public void performRenameAccount() {
-        BankAccount account = selectAccount();
-        if (account == null) {
-            return;
-        }
-
-        keyboardInput.nextLine();
-        System.out.print("Enter a nickname: ");
-        try {
-            account.setNickname(keyboardInput.nextLine());
-            System.out.println("Account renamed to " + account.getNickname() + ".");
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+    if (account == null) {
+        return;
     }
+
+    keyboardInput.nextLine();
+    System.out.print("Enter a nickname: ");
+
+    try {
+        account.setNickname(keyboardInput.nextLine());
+        System.out.println("Account renamed to " + account.getNickname() + ".");
+    } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
+    }
+}
+
+public void performFilterTransactionsByAmount() {
+    BankAccount account = selectAccount();
+
+    if (account == null) {
+        return;
+    }
+
+    keyboardInput.nextLine();
+
+    try {
+        double minimum = promptForAmount("minimum");
+        double maximum = promptForAmount("maximum");
+
+        displayTransactions(
+            account.getTransactionsByAmountRange(minimum, maximum)
+        );
+    } catch (NumberFormatException e) {
+        System.out.println("Enter a number for each amount.");
+    } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
+    }
+}
+
+private double promptForAmount(String boundary) {
+    System.out.print("Enter " + boundary + " amount: ");
+    return Double.parseDouble(keyboardInput.nextLine().trim());
+}
 
     public void performUnfreezeAccount() {
         BankAccount account = selectAccount();
@@ -600,9 +636,29 @@ public class MainMenu {
             System.out.println("Account is not frozen.");
             return;
         }
-
+    
         account.unfreezeAccount();
         System.out.println("Account unfrozen successfully.");
+    }
+
+    public void performCreateJointAccount() {
+        System.out.print("Enter the other customer's username: ");
+        String otherUsername = keyboardInput.next();
+    
+        try {
+            BankAccount account = directory.createJointAccount(
+                currentCustomer.getUsername(),
+                otherUsername
+            );
+    
+            System.out.println("Joint account created successfully!");
+            System.out.println("Account ID: " + account.getAccountID());
+    
+        } catch (IllegalArgumentException e) {
+            System.out.println(
+                "Unable to create joint account: " + e.getMessage()
+            );
+        }
     }
 
     public static void main(String[] args) {
