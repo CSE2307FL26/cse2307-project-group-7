@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 import main.Customer;
+import main.BankAccount;
 import main.CustomerDirectory;
 
 
@@ -153,5 +154,71 @@ public class CustomerDirectoryTest {
         }
 
     }
+
+    @Test
+    public void testCreateJointAccount() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        Customer first = new Customer(1, "first", "pass1");
+        Customer second = new Customer(2, "second", "pass2");
+
+        directory.registerCustomer(first);
+        directory.registerCustomer(second);
+
+        BankAccount joint =
+            directory.createJointAccount("first", "second");
+
+        assertSame(joint, first.listAccounts().get(0));
+        assertSame(joint, second.listAccounts().get(0));
+
+        assertTrue(joint.isJointAccount());
+        assertTrue(joint.hasOwner(first.getCustomerID()));
+        assertTrue(joint.hasOwner(second.getCustomerID()));
+    }
+
+    @Test
+    public void testJointAccountSharedBalance() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        Customer first = new Customer(1, "first", "pass1");
+        Customer second = new Customer(2, "second", "pass2");
+
+        directory.registerCustomer(first);
+        directory.registerCustomer(second);
+
+        BankAccount joint =
+            directory.createJointAccount("first", "second");
+
+        first.listAccounts().get(0).deposit(200);
+        second.listAccounts().get(0).withdraw(50);
+
+        assertEquals(150, joint.getBalance(), 0.01);
+        assertEquals(2, joint.getTransactionHistory().size());
+    }
+
+    @Test
+    public void testJointAccountRejectsSameCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        directory.registerCustomer(
+            new Customer(1, "first", "pass1")
+        );
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.createJointAccount("first", "first"));
+    }
+
+    @Test
+    public void testJointAccountRejectsUnknownCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        directory.registerCustomer(
+            new Customer(1, "first", "pass1")
+        );
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.createJointAccount("first", "missing"));
+    }
+
 
 }
