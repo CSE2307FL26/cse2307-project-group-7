@@ -140,6 +140,7 @@ public class CustomerTest {
         assertEquals(customer.getTotalBalance(), 50);
     }
 
+    @Test
     public void testGetTotalBalanceMultipleAccounts(){
         Customer customer = new Customer(1);
         BankAccount account1 = new BankAccount();

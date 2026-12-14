@@ -8,15 +8,23 @@ public class MainMenu extends Menu {
     private static final int LOGOUT_SELECTION = 0;
     private static final int MAX_SELECTION = 22;
 
+    private final AccountManagementMenu accountMenu;
+    private final TransactionMenu transactionMenu;
     private final ClientMenu clientMenu;
     private final AdminMenu adminMenu;
 
-    public MainMenu(Customer customer, Scanner keyboardInput, CustomerDirectory directory) {
+    public MainMenu(Customer customer, Scanner keyboardInput,
+                    CustomerDirectory directory) {
         super(keyboardInput, directory);
-        this.clientMenu = new ClientMenu(customer, keyboardInput, directory);
-        this.adminMenu = new AdminMenu(customer, keyboardInput, directory);
-    }
-    
+
+        this.accountMenu = new AccountManagementMenu(
+            customer, keyboardInput, directory
+        );
+        this.transactionMenu = new TransactionMenu(customer, accountMenu);
+        this.clientMenu = new ClientMenu(customer, accountMenu);
+        this.adminMenu = new AdminMenu(accountMenu);
+        }
+
     public void displayOptions() {
         System.out.println("""
             Welcome to the 237 Bank App!
@@ -43,98 +51,65 @@ public class MainMenu extends Menu {
             20. Create joint account
             21. Rename account
             22. Filter transactions by amount
-        """);
+            """);
     }
 
     public void processInput(int selection) {
+        if (selection <= 10) {
+            processPrimaryInput(selection);
+        } else {
+            processSecondaryInput(selection);
+        }
+    }
+
+    private void processPrimaryInput(int selection) {
         switch (selection) {
-            case LOGOUT_SELECTION:
-                System.out.println("Successfully logged out.");
-                break;
-            case 1:
-                clientMenu.performDeposit();
-                break;
-            case EXIT_SELECTION:
-                break;
-            case 3:
-                clientMenu.performWithdraw();
-                break;
-            case 4:
-                clientMenu.performCheckBalance();
-                break;
-            case 5:
-                clientMenu.performViewTransactionHistory();
-                break;
-            case 6:
-                clientMenu.performCreateAccount();
-                break;
-            case 7:
-                clientMenu.performCloseAccount();
-                break;
-            case 8:
-                clientMenu.performTransfer();
-                break;
-            case 9:
-                adminMenu.performCollectFee();
-                break;
-            case 10:
-                adminMenu.performAddInterestPayment();
-                break;
-            case 11:
-                clientMenu.performFilterTransactionsByDateRange();
-                break;
-            case 12:
-                clientMenu.performFilterTransactionsByType();
-                break;
-            case 13:
-                clientMenu.performViewAllAccounts();
-                break;
-            case 14:
-                clientMenu.performCheckTotalBalance();
-                break;
-            case 15:
-                clientMenu.performMergeAccounts();
-                break;
-            case 16:
-                clientMenu.performFreezeAccount();
-                break;
-            case 17:
-                clientMenu.performUnfreezeAccount();
-                break;
-            case 18:
-                clientMenu.performChangeUsername();
-                break;
-            case 19:
-                clientMenu.performChangePassword();
-                break;
-            case 20:
-                clientMenu.performCreateJointAccount();
-                break;
-            case 21:
-                clientMenu.performRenameAccount();
-                break;
-            case 22:
-                clientMenu.performFilterTransactionsByAmount();
-                break;
-            default:
-                System.out.println("Invalid selection.");
+            case LOGOUT_SELECTION -> System.out.println("Successfully logged out.");
+            case 1 -> transactionMenu.performDeposit();
+            case EXIT_SELECTION -> { }
+            case 3 -> transactionMenu.performWithdraw();
+            case 4 -> clientMenu.performCheckBalance();
+            case 5 -> transactionMenu.performViewTransactionHistory();
+            case 6 -> accountMenu.performCreateAccount();
+            case 7 -> accountMenu.performCloseAccount();
+            case 8 -> transactionMenu.performTransfer();
+            case 9 -> adminMenu.performCollectFee();
+            case 10 -> adminMenu.performAddInterestPayment();
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    private void processSecondaryInput(int selection) {
+        switch (selection) {
+            case 11 -> transactionMenu.performFilterTransactionsByDateRange();
+            case 12 -> transactionMenu.performFilterTransactionsByType();
+            case 13 -> accountMenu.performViewAllAccounts();
+            case 14 -> clientMenu.performCheckTotalBalance();
+            case 15 -> accountMenu.performMergeAccounts();
+            case 16 -> clientMenu.performFreezeAccount();
+            case 17 -> clientMenu.performUnfreezeAccount();
+            case 18 -> clientMenu.performChangeUsername();
+            case 19 -> clientMenu.performChangePassword();
+            case 20 -> clientMenu.performCreateJointAccount();
+            case 21 -> accountMenu.performRenameAccount();
+            case 22 -> transactionMenu.performFilterTransactionsByAmount();
+            default -> System.out.println("Invalid selection.");
         }
     }
 
     public BankAccount selectAccount() {
-        return clientMenu.selectAccount();
+        return accountMenu.selectAccount();
     }
 
     public void performViewAllAccounts() {
-        clientMenu.performViewAllAccounts();
+        accountMenu.performViewAllAccounts();
     }
 
     public boolean run() {
         int selection = -1;
 
         while (selection != EXIT_SELECTION &&
-            selection != LOGOUT_SELECTION) {
-
+               selection != LOGOUT_SELECTION) {
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
