@@ -44,6 +44,8 @@ public class MainMenu {
         System.out.println("17. Unfreeze bank account");
         System.out.println("18. Change username");
         System.out.println("19. Change password");
+        System.out.println("21. Rename account");
+        System.out.println("20. Create joint account");
         System.out.println("22. Filter transactions by amount");
 }
 
@@ -123,6 +125,8 @@ public class MainMenu {
                 performCreateJointAccount();
                 break;
             
+            case 21:
+                performRenameAccount();
             case 22:
                 performFilterTransactionsByAmount();
                 break;
@@ -154,6 +158,7 @@ public class MainMenu {
         for (BankAccount account : accounts) {
             System.out.println(
                 "Account ID: " + account.getAccountID()
+                + (account.getNickname().isEmpty() ? "" : " | " + account.getNickname())
                 + " | Balance: $" + account.getBalance()
             );
         }
@@ -453,14 +458,7 @@ public class MainMenu {
             return;
         }
 
-        System.out.println("Your accounts:");
-
-        for (BankAccount account : accounts) {
-            System.out.println(
-                "Account ID: " + account.getAccountID()
-                + " | Balance: $" + account.getBalance()
-            );
-        }
+        displayAccounts(accounts);
     }
 
     public void printReceipt(BankAccount account) {
@@ -581,29 +579,51 @@ public class MainMenu {
         account.freezeAccount();
         System.out.println("Account frozen successfully.");
     }
+public void performRenameAccount() {
+    BankAccount account = selectAccount();
 
-    public void performFilterTransactionsByAmount() {
-        BankAccount account = selectAccount();
-        if (account == null) {
-            return;
-        }
-
-        keyboardInput.nextLine();
-        try {
-            double minimum = promptForAmount("minimum");
-            double maximum = promptForAmount("maximum");
-            displayTransactions(account.getTransactionsByAmountRange(minimum, maximum));
-        } catch (NumberFormatException e) {
-            System.out.println("Enter a number for each amount.");
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+    if (account == null) {
+        return;
     }
 
-    private double promptForAmount(String boundary) {
-        System.out.print("Enter " + boundary + " amount: ");
-        return Double.parseDouble(keyboardInput.nextLine().trim());
+    keyboardInput.nextLine();
+    System.out.print("Enter a nickname: ");
+
+    try {
+        account.setNickname(keyboardInput.nextLine());
+        System.out.println("Account renamed to " + account.getNickname() + ".");
+    } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
     }
+}
+
+public void performFilterTransactionsByAmount() {
+    BankAccount account = selectAccount();
+
+    if (account == null) {
+        return;
+    }
+
+    keyboardInput.nextLine();
+
+    try {
+        double minimum = promptForAmount("minimum");
+        double maximum = promptForAmount("maximum");
+
+        displayTransactions(
+            account.getTransactionsByAmountRange(minimum, maximum)
+        );
+    } catch (NumberFormatException e) {
+        System.out.println("Enter a number for each amount.");
+    } catch (IllegalArgumentException e) {
+        System.out.println(e.getMessage());
+    }
+}
+
+private double promptForAmount(String boundary) {
+    System.out.print("Enter " + boundary + " amount: ");
+    return Double.parseDouble(keyboardInput.nextLine().trim());
+}
 
     public void performUnfreezeAccount() {
         BankAccount account = selectAccount();
