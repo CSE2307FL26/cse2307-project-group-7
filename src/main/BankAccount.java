@@ -14,6 +14,7 @@ public class BankAccount implements Serializable {
     private static int nextAccountID = 1;
     private int accountID;
     private boolean frozen = false;
+    private String nickname;
 
     public BankAccount() {
         this.balance = 0;
@@ -176,4 +177,17 @@ public class BankAccount implements Serializable {
     public boolean isFrozen() {
         return frozen;
     }
+
+    public String getNickname() {
+        // Accounts saved before nicknames were added have a null name.
+        return nickname == null ? "" : nickname;
+    }
+
+    public void setNickname(String nickname) {
+        if (nickname == null || nickname.isBlank()) {
+            throw new IllegalArgumentException("Nickname cannot be blank.");
+        }
+        this.nickname = nickname.strip();
+    }
+
 }

@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 public class BankAccountTest {
@@ -482,6 +485,35 @@ public void testTransferInvalidAmount() {
 
         assertThrows(IllegalStateException.class,
             () -> source.transfer(target, 50));
+    }
+
+
+    @Test
+    public void testNewAccountHasNoNickname() {
+        assertEquals("", new BankAccount().getNickname());
+    }
+
+    @Test
+    public void testRenameAccountTrimsSpacesAndKeepsAccountDetails() {
+        BankAccount account = new BankAccount();
+        account.deposit(50);
+        int id = account.getAccountID();
+        account.setNickname("Savings");
+        account.setNickname("  Rent money  ");
+        assertEquals("Rent money", account.getNickname());
+        assertEquals(id, account.getAccountID());
+        assertEquals(50, account.getBalance());
+        assertEquals(1, account.getTransactionHistory().size());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "\t", "\n"})
+    public void testInvalidNicknameKeepsPreviousName(String nickname) {
+        BankAccount account = new BankAccount();
+        account.setNickname("Savings");
+        assertThrows(IllegalArgumentException.class, () -> account.setNickname(nickname));
+        assertEquals("Savings", account.getNickname());
     }
 
 }

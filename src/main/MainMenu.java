@@ -9,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 18;
+    private static final int MAX_SELECTION = 21;
 
     private CustomerDirectory directory;
 	private Customer currentCustomer;
@@ -43,6 +43,7 @@ public class MainMenu {
         System.out.println("16. Freeze bank account");
         System.out.println("17. Change username");
         System.out.println("18. Change password");
+        System.out.println("21. Rename account");
 }
 
     public int getUserSelection(int max) {
@@ -115,6 +116,10 @@ public class MainMenu {
                 performChangePassword();
                 break;
             
+            case 21:
+                performRenameAccount();
+                break;
+
             default:
                 System.out.println("Invalid selection.");
         }
@@ -142,6 +147,7 @@ public class MainMenu {
         for (BankAccount account : accounts) {
             System.out.println(
                 "Account ID: " + account.getAccountID()
+                + (account.getNickname().isEmpty() ? "" : " | " + account.getNickname())
                 + " | Balance: $" + account.getBalance()
             );
         }
@@ -441,14 +447,7 @@ public class MainMenu {
             return;
         }
 
-        System.out.println("Your accounts:");
-
-        for (BankAccount account : accounts) {
-            System.out.println(
-                "Account ID: " + account.getAccountID()
-                + " | Balance: $" + account.getBalance()
-            );
-        }
+        displayAccounts(accounts);
     }
 
     public void printReceipt(BankAccount account) {
@@ -568,6 +567,22 @@ public class MainMenu {
 
         account.freezeAccount();
         System.out.println("Account frozen successfully.");
+    }
+
+    public void performRenameAccount() {
+        BankAccount account = selectAccount();
+        if (account == null) {
+            return;
+        }
+
+        keyboardInput.nextLine();
+        System.out.print("Enter a nickname: ");
+        try {
+            account.setNickname(keyboardInput.nextLine());
+            System.out.println("Account renamed to " + account.getNickname() + ".");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     public static void main(String[] args) {

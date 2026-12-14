@@ -18,6 +18,7 @@ public class DataStorageTest {
 
             BankAccount account = new BankAccount();
             account.deposit(100);
+            account.setNickname("Emergency fund");
             customer.addAccount(account);
             directory.registerCustomer(customer);
 
@@ -30,6 +31,7 @@ public class DataStorageTest {
 
             BankAccount loadedAccount = loadedCustomer.listAccounts().get(0);
 
+            assertEquals("Emergency fund", loadedAccount.getNickname());
             assertEquals(100, loadedAccount.getBalance(), 0.01);
             assertEquals(account.getAccountID(), loadedAccount.getAccountID());
             assertEquals(1, loadedAccount.getTransactionHistory().size());
