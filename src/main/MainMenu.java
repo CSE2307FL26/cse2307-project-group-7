@@ -9,7 +9,7 @@ public class MainMenu {
 
     private static final int EXIT_SELECTION = 2;
     private static final int LOGOUT_SELECTION = 0;
-    private static final int MAX_SELECTION = 18;
+    private static final int MAX_SELECTION = 20;
 
     private CustomerDirectory directory;
 	private Customer currentCustomer;
@@ -42,8 +42,9 @@ public class MainMenu {
         System.out.println("15. Merge two accounts");
         System.out.println("16. Freeze bank account");
         System.out.println("17. Unfreeze bank account");
-        System.out.println("17. Change username");
-        System.out.println("18. Change password");
+        System.out.println("18. Change username");
+        System.out.println("19. Change password");
+        System.out.println("20. Open a joint bank account");
 }
 
     public int getUserSelection(int max) {
@@ -110,12 +111,16 @@ public class MainMenu {
                 performFreezeAccount();
                 break;
             case 17:
-            performUnfreezeAccount();
-            break;
-                performChangeUsername();
+                performUnfreezeAccount();
                 break;
             case 18:
+                performChangeUsername();
+                break;
+            case 19:
                 performChangePassword();
+                break;
+            case 20:
+                performCreateJointAccount();
                 break;
             
             default:
@@ -584,9 +589,29 @@ public class MainMenu {
             System.out.println("Account is not frozen.");
             return;
         }
-
+    
         account.unfreezeAccount();
         System.out.println("Account unfrozen successfully.");
+    }
+
+    public void performCreateJointAccount() {
+        System.out.print("Enter the other customer's username: ");
+        String otherUsername = keyboardInput.next();
+    
+        try {
+            BankAccount account = directory.createJointAccount(
+                currentCustomer.getUsername(),
+                otherUsername
+            );
+    
+            System.out.println("Joint account created successfully!");
+            System.out.println("Account ID: " + account.getAccountID());
+    
+        } catch (IllegalArgumentException e) {
+            System.out.println(
+                "Unable to create joint account: " + e.getMessage()
+            );
+        }
     }
 
     public static void main(String[] args) {
