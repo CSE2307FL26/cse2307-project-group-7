@@ -1,8 +1,9 @@
 package main;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 public class BankAccount implements Serializable {
 
@@ -12,6 +13,7 @@ public class BankAccount implements Serializable {
     private ArrayList<Transaction> transactionHistory;
     private static int nextAccountID = 1;
     private int accountID;
+    private boolean frozen = false;
 
     public BankAccount() {
         this.balance = 0;
@@ -27,6 +29,9 @@ public class BankAccount implements Serializable {
 }
 
     public void deposit(double amount) {
+        if (frozen) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (amount >= 0) {
             this.balance += amount;
             transactionHistory.add(new Transaction("Deposit", amount));
@@ -36,6 +41,9 @@ public class BankAccount implements Serializable {
     }
 
     public void withdraw(double amount) {
+        if (frozen) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (amount >= 0) {
             this.balance -= amount;
             transactionHistory.add(new Transaction("Withdrawal", amount));
@@ -45,13 +53,14 @@ public class BankAccount implements Serializable {
     }
 
     public void collectFee(double amount) {
-        if (amount <= 0 || amount > balance) {
+        if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
             throw new IllegalArgumentException("Invalid fee amount");
         }
+    
         balance -= amount;
         transactionHistory.add(new Transaction("Fee", amount));
     }
-
+    
    public void addInterestPayment(double amount) {
     if (!Double.isFinite(amount) || amount <= 0) {
         throw new IllegalArgumentException(
@@ -73,6 +82,9 @@ public class BankAccount implements Serializable {
 
 
     public void transfer(BankAccount target, double amount) {
+        if (this.frozen || (target != null && target.isFrozen())) {
+            throw new IllegalStateException("Account is frozen.");
+        }
         if (target == null || target == this) {
             throw new IllegalArgumentException();
         }
@@ -80,6 +92,7 @@ public class BankAccount implements Serializable {
         if (amount <= 0 || !Double.isFinite(amount)) {
             throw new IllegalArgumentException();
         }
+        
 
         if (amount > this.balance) {
             throw new IllegalArgumentException();
@@ -140,5 +153,27 @@ public class BankAccount implements Serializable {
     }
 
 
+    public void mergeFrom(BankAccount source) {
+        if (source == null || source == this) {
+            throw new IllegalArgumentException("Invalid source account.");
+        }
 
+        balance += source.balance;
+        transactionHistory.addAll(source.transactionHistory);
+
+        transactionHistory.sort(
+            Comparator.comparing(Transaction::getTimestamp)
+        );
+
+        source.balance = 0;
+        source.transactionHistory.clear();
     }
+
+    public void freezeAccount() {
+    frozen = true;
+    }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+}

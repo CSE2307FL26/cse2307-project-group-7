@@ -1,10 +1,8 @@
 package test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import main.Customer;
 import main.CustomerDirectory;
@@ -71,4 +69,89 @@ public class CustomerDirectoryTest {
             //do nothing, test passes
         }
     }
+
+    
+    @Test
+    public void testRegisterNullCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.registerCustomer(null));
+    }
+
+    @Test
+    public void testRegisterDuplicateUsername() {
+        CustomerDirectory directory = new CustomerDirectory();
+
+        Customer first = new Customer(1, "user1", "password1");
+        Customer second = new Customer(2, "user1", "password2");
+
+        directory.registerCustomer(first);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.registerCustomer(second));
+    }
+
+    @Test
+    public void testRegisterCustomer() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "user1", "password1");
+
+        directory.registerCustomer(customer);
+
+        assertSame(customer, directory.getCustomers().get("user1"));
+    }
+    @Test
+    public void testChangeUserNameTaken(){
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer firstCustomer = new Customer(1, "user1", "password1");
+        Customer secondCustomer = new Customer(2, "user2", "password2");
+
+        directory.registerCustomer(firstCustomer);
+        directory.registerCustomer(secondCustomer);
+
+        try {
+            directory.changeUsername(secondCustomer, "user1");
+            fail();
+        } catch (IllegalArgumentException e) {
+            //do nothing, test passes
+        }
+    }
+
+    @Test
+    public void testChangeUserNameValid(){
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer firstCustomer = new Customer(1, "user1", "password1");
+
+        directory.registerCustomer(firstCustomer);
+        directory.changeUsername(firstCustomer, "newName");
+        assertTrue(directory.getCustomers().containsKey("newName"));
+        assertEquals(firstCustomer.getUsername(), "newName");
+        assertFalse(directory.getCustomers().containsKey("user1"));
+    }
+
+    @Test
+    public void testChangePasswordValid(){
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer1 = new Customer(1, "user1", "oldPassword");
+
+        directory.registerCustomer(customer1);
+        directory.changePassword(customer1, "newPassword");
+        assertEquals("newPassword",customer1.getPassword());
+    }
+
+    @Test
+    public void testChangePasswordSame(){
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer1 = new Customer(1, "user1", "oldPassword");
+
+        directory.registerCustomer(customer1);        try {
+            directory.changePassword(customer1, "oldPassword");
+            fail();
+        } catch (IllegalArgumentException e) {
+            //do nothing, test passes
+        }
+
+    }
+
 }

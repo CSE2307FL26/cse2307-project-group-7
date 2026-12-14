@@ -1,6 +1,8 @@
+
 package test;
 
 import main.Customer;
+import main.CustomerDirectory;
 import main.MainMenu;
 
 import java.util.Scanner;
@@ -14,8 +16,9 @@ public class MainMenuTest {
     public void testLogout() {
         Customer customer = new Customer(1);
         Scanner input = new Scanner("0");
+        CustomerDirectory directory = new CustomerDirectory();
 
-        MainMenu menu = new MainMenu(customer, input);
+        MainMenu menu = new MainMenu(customer, input, directory);
 
         assertTrue(menu.run());
     }
@@ -24,8 +27,9 @@ public class MainMenuTest {
     public void testExit() {
         Customer customer = new Customer(1);
         Scanner input = new Scanner("2");
+        CustomerDirectory directory = new CustomerDirectory();
 
-        MainMenu menu = new MainMenu(customer, input);
+        MainMenu menu = new MainMenu(customer, input, directory);
 
         assertFalse(menu.run());
     }

@@ -14,18 +14,31 @@ public class CustomerDirectory implements Serializable {
         this.customers = new HashMap<>();
     }
 
-    public void registerCustomer(Customer customer){
+
+    public void registerCustomer(Customer customer) {
+        if (customer == null) {
+            throw new IllegalArgumentException(
+                "Customer cannot be null."
+            );
+        }
+    
         String username = customer.getUsername();
-        if(customer == null || username == null){
-            throw new IllegalArgumentException();
+    
+        if (username == null) {
+            throw new IllegalArgumentException(
+                "Username cannot be null."
+            );
         }
-        if(customers.containsKey(username)){
-            throw new IllegalArgumentException("Username already taken");
+    
+        if (customers.containsKey(username)) {
+            throw new IllegalArgumentException(
+                "Username already taken."
+            );
         }
-        else {
-            customers.put(username, customer);
-        }
+    
+        customers.put(username, customer);
     }
+    
 
     public Customer login(String username, String password){
         Customer customer = customers.get(username);
@@ -38,6 +51,28 @@ public class CustomerDirectory implements Serializable {
         else{
             return customer;
         }
+    }
+
+    public void changeUsername(Customer customer, String newUsername){
+        if (newUsername == null || newUsername.isBlank()){
+            throw new IllegalArgumentException("New username cannot be null or blank");
+        }
+        if(customers.containsKey(newUsername)){
+            throw new IllegalArgumentException("Username already taken");
+        }
+        customers.remove(customer.getUsername());
+        customer.setUsername(newUsername);
+        customers.put(newUsername,customer);
+    }
+
+    public void changePassword(Customer customer, String newPassword){
+        if (newPassword == null || newPassword.isBlank()){
+            throw new IllegalArgumentException("New password cannot be null or blank");
+        }
+        if(newPassword.equals(customer.getPassword())){
+            throw new IllegalArgumentException("New password cannot be the same as the old password");
+        }
+        customer.setPassword(newPassword);
     }
 
     public HashMap<String, Customer> getCustomers(){
