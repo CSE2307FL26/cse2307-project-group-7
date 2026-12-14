@@ -108,4 +108,24 @@ public class MainMenuTest {
         return output.toString();
     }
 
+
+    @Test
+    public void testUnfreezeAndProfileChangesUseDifferentMenuOptions() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "student", "oldPassword");
+        directory.registerCustomer(customer);
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+        customer.addAccount(account);
+        String input = "17\n" + account.getAccountID()
+            + "\n18\nnewUsername\n19\nnewPassword\n0\n";
+        MainMenu menu = new MainMenu(customer, new Scanner(input), directory);
+
+        assertTrue(menu.run());
+        assertFalse(account.isFrozen());
+        assertSame(customer, directory.login("newUsername", "newPassword"));
+        assertThrows(IllegalArgumentException.class,
+            () -> directory.login("student", "oldPassword"));
+    }
+
 }

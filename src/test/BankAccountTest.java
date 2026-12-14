@@ -541,4 +541,84 @@ public void testTransferInvalidAmount() {
         assertEquals(1, account.getTransactionHistory().size());
     }
 
+    @Test
+    public void testUnfreezeAccount() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+
+        account.unfreezeAccount();
+
+        assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testUnfreezeAlreadyActiveAccount() {
+        BankAccount account = new BankAccount();
+
+        account.unfreezeAccount();
+
+        assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testDepositAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+        account.unfreezeAccount();
+
+        account.deposit(100);
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testWithdrawAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freezeAccount();
+        account.unfreezeAccount();
+
+        account.withdraw(40);
+
+        assertEquals(60, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferAfterUnfreeze() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        source.freezeAccount();
+        source.unfreezeAccount();
+
+        source.transfer(target, 40);
+
+        assertEquals(60, source.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferIntoUnfrozenAccount() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        target.freezeAccount();
+        target.unfreezeAccount();
+
+        source.transfer(target, 40);
+
+        assertEquals(40, target.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testFreezeAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+        account.unfreezeAccount();
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
 }
