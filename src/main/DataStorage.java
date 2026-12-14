@@ -30,11 +30,17 @@ public class DataStorage {
             CustomerDirectory directory =
                     (CustomerDirectory) input.readObject();
 
-            for (Customer customer : directory.getCustomers().values()) {
-                for (BankAccount account : customer.listAccounts()) {
-                    BankAccount.updateNextAccountID(account.getAccountID());
+            
+        for (Customer customer : directory.getCustomers().values()) {
+            for (BankAccount account : customer.listAccounts()) {
+                BankAccount.updateNextAccountID(account.getAccountID());
+
+                if (!account.hasOwner(customer.getCustomerID())) {
+                    account.addOwner(customer.getCustomerID());
                 }
             }
+        }
+
 
             return directory;
         }

@@ -78,4 +78,34 @@ public class CustomerDirectory implements Serializable {
     public HashMap<String, Customer> getCustomers(){
         return customers;
     }
+
+
+    public BankAccount createJointAccount(
+        String firstUsername, String secondUsername) {
+
+    if (firstUsername == null || secondUsername == null
+            || firstUsername.equals(secondUsername)) {
+        throw new IllegalArgumentException(
+            "Two different customers are required."
+        );
+    }
+
+    Customer first = customers.get(firstUsername);
+    Customer second = customers.get(secondUsername);
+
+    if (first == null || second == null) {
+        throw new IllegalArgumentException(
+            "Both customers must be registered."
+        );
+    }
+
+    BankAccount account = new BankAccount();
+
+    first.addAccount(account);
+    second.addAccount(account);
+
+    return account;
+    }
+
 }
+

@@ -119,6 +119,9 @@ public class MainMenu {
             case 19:
                 performChangePassword();
                 break;
+            case 20:
+                performCreateJointAccount();
+                break;
             
             case 22:
                 performFilterTransactionsByAmount();
@@ -613,9 +616,29 @@ public class MainMenu {
             System.out.println("Account is not frozen.");
             return;
         }
-
+    
         account.unfreezeAccount();
         System.out.println("Account unfrozen successfully.");
+    }
+
+    public void performCreateJointAccount() {
+        System.out.print("Enter the other customer's username: ");
+        String otherUsername = keyboardInput.next();
+    
+        try {
+            BankAccount account = directory.createJointAccount(
+                currentCustomer.getUsername(),
+                otherUsername
+            );
+    
+            System.out.println("Joint account created successfully!");
+            System.out.println("Account ID: " + account.getAccountID());
+    
+        } catch (IllegalArgumentException e) {
+            System.out.println(
+                "Unable to create joint account: " + e.getMessage()
+            );
+        }
     }
 
     public static void main(String[] args) {

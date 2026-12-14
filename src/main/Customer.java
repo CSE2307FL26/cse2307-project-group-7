@@ -45,20 +45,34 @@ public class Customer implements Serializable {
         this.password = newPassword;
     }
 
-    public void addAccount(BankAccount account){
+    
+    public void addAccount(BankAccount account) {
+        if (account == null || accounts.contains(account)) {
+            throw new IllegalArgumentException(
+                "Invalid or duplicate account."
+            );
+        }
+
+        account.addOwner(customerID);
         accounts.add(account);
     }
 
 
-    public boolean removeAccount(int accountIndex){
-        if (accountIndex < 0 || accountIndex >= accounts.size()){
+
+
+    public boolean removeAccount(int accountIndex) {
+        if (accountIndex < 0 || accountIndex >= accounts.size()) {
             return false;
         }
-
+    
+        if (accounts.get(accountIndex).isJointAccount()) {
+            return false;
+        }
+    
         accounts.remove(accountIndex);
         return true;
     }
-
+    
 
     public ArrayList<BankAccount> listAccounts(){
         return new ArrayList<>(accounts);
@@ -94,6 +108,12 @@ public class Customer implements Serializable {
             );
         }
     
+        if (source.isJointAccount() || destination.isJointAccount()) {
+            throw new IllegalArgumentException(
+                "Joint accounts cannot be merged."
+            );
+        }
+
         destination.mergeFrom(source);
         accounts.remove(source);
     }
