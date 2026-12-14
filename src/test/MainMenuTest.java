@@ -1,10 +1,14 @@
 
 package test;
 
+import main.AdminMenu;
 import main.BankAccount;
 import main.Customer;
 import main.CustomerDirectory;
 import main.MainMenu;
+import main.ClientMenu;
+import main.AdminMenu;
+
 
 import java.util.Scanner;
 import java.io.ByteArrayOutputStream;
@@ -16,6 +20,50 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MainMenuTest {
+
+    
+    @Test
+    public void testClientMenuCreation() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "testuser", "password");
+        Scanner keyboardInput = new Scanner(" ");
+
+        ClientMenu menu = new ClientMenu(customer, keyboardInput, directory);
+
+        assertNotNull(menu);
+    }
+
+    @Test
+    public void testAdminMenuCreation() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "testuser", "password");
+        Scanner keyboardInput = new Scanner("");
+
+        AdminMenu adminMenu = new AdminMenu(
+            customer, keyboardInput, directory
+        );
+
+        assertNotNull(adminMenu);
+    }
+
+    @Test
+    public void testDepositThroughMenu() {
+        Customer customer = new Customer(1);
+        BankAccount account = new BankAccount();
+        customer.addAccount(account);
+
+        String input = "1\n" + account.getAccountID() + "\n50\n0\n";
+
+        MainMenu menu = new MainMenu(
+            customer,
+            new Scanner(input),
+            new CustomerDirectory()
+        );
+
+        menu.run();
+
+        assertEquals(50, account.getBalance(), 0.01);
+    }
 
     @Test
     public void testLogout() {
