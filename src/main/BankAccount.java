@@ -176,4 +176,26 @@ public class BankAccount implements Serializable {
     public boolean isFrozen() {
         return frozen;
     }
+
+    public ArrayList<Transaction> getTransactionsByAmountRange(
+            double minimum, double maximum) {
+        validateAmountRange(minimum, maximum);
+        ArrayList<Transaction> matches = new ArrayList<>();
+        for (Transaction transaction : transactionHistory) {
+            double amount = transaction.getAmount();
+            if (amount >= minimum && amount <= maximum) {
+                matches.add(transaction);
+            }
+        }
+        return matches;
+    }
+
+    private void validateAmountRange(double minimum, double maximum) {
+        if (!Double.isFinite(minimum) || !Double.isFinite(maximum)
+                || minimum < 0 || minimum > maximum) {
+            throw new IllegalArgumentException(
+                "Use non-negative amounts with the minimum no greater than the maximum.");
+        }
+    }
+
 }
