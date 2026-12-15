@@ -27,18 +27,15 @@ Iteration 2:
 - Save and load customer and account data.
 - Log out without closing the application.
 
-Proposed User Stories for Next Iteration:
-- Allow customers to change their passwords.
-- Improve input validation and error handling.
-- Separate customer and administrator permissions.
-- Improve password security.
-
-Known Issues and Limitations:
-- Some invalid inputs may cause the application to exit.
-- Passwords are currently stored in plaintext.
-- Data is saved when users log out or exit normally.
-- Administrator permissions are not yet restricted.
-- This application is a classroom prototype.
+Iteration 3: 
+- Customer can merge 2 existing accounts. 
+- Two customers can open a joint account.
+- View total balance across all accounts 
+- Update username and password.
+- Customer can freeze their accounts.
+- Customer can unfreeze their accounts.
+- Filter transactions by amount 
+- Add nicknames to accounts 
 
 How to Compile and Run:
 
