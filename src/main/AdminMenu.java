@@ -1,19 +1,26 @@
+
 package main;
 
 import java.util.Scanner;
 
 public class AdminMenu extends Menu {
 
-    private final ClientMenu clientMenu;
+    private final AccountManagementMenu accountMenu;
 
     public AdminMenu(Customer customer, Scanner keyboardInput,
                      CustomerDirectory directory) {
-        super(keyboardInput, directory);
-        this.clientMenu = new ClientMenu(customer, keyboardInput, directory);
+        this(new AccountManagementMenu(
+            customer, keyboardInput, directory
+        ));
+    }
+
+    public AdminMenu(AccountManagementMenu accountMenu) {
+        super(accountMenu.keyboardInput, accountMenu.directory);
+        this.accountMenu = accountMenu;
     }
 
     public void performCollectFee() {
-        BankAccount account = clientMenu.selectAccount();
+        BankAccount account = accountMenu.selectAccount();
 
         if (account == null) {
             return;
@@ -31,7 +38,7 @@ public class AdminMenu extends Menu {
     }
 
     public void performAddInterestPayment() {
-        BankAccount account = clientMenu.selectAccount();
+        BankAccount account = accountMenu.selectAccount();
 
         if (account == null) {
             return;
@@ -44,7 +51,9 @@ public class AdminMenu extends Menu {
             account.addInterestPayment(interestAmount);
             System.out.println("Interest payment added successfully.");
         } catch (IllegalArgumentException e) {
-            System.out.println("Unable to add interest payment: invalid amount.");
+            System.out.println(
+                "Unable to add interest payment: invalid amount."
+            );
         }
     }
 }
