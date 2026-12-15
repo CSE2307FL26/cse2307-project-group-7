@@ -1,4 +1,3 @@
-
 package main;
 
 import java.io.*;
@@ -9,8 +8,7 @@ public class DataStorage {
             throws IOException {
 
         try (ObjectOutputStream output =
-                     new ObjectOutputStream(new FileOutputStream(filename))) {
-
+                new ObjectOutputStream(new FileOutputStream(filename))) {
             output.writeObject(directory);
         }
     }
@@ -25,18 +23,27 @@ public class DataStorage {
         }
 
         try (ObjectInputStream input =
-                     new ObjectInputStream(new FileInputStream(file))) {
+                new ObjectInputStream(new FileInputStream(file))) {
 
             CustomerDirectory directory =
-                    (CustomerDirectory) input.readObject();
+                (CustomerDirectory) input.readObject();
 
-            for (Customer customer : directory.getCustomers().values()) {
-                for (BankAccount account : customer.listAccounts()) {
-                    BankAccount.updateNextAccountID(account.getAccountID());
+            restoreAccountInformation(directory);
+            return directory;
+        }
+    }
+
+    private static void restoreAccountInformation(
+            CustomerDirectory directory) {
+
+        for (Customer customer : directory.getCustomers().values()) {
+            for (BankAccount account : customer.listAccounts()) {
+                BankAccount.updateNextAccountID(account.getAccountID());
+
+                if (!account.hasOwner(customer.getCustomerID())) {
+                    account.addOwner(customer.getCustomerID());
                 }
             }
-
-            return directory;
         }
     }
 }

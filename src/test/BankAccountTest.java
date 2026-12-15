@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 public class BankAccountTest {
@@ -343,4 +347,282 @@ public void testTransferInvalidAmount() {
 
         assertEquals(2, results.size());
     }
+
+
+    @Test
+    public void testCollectFee() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        account.collectFee(25);
+        
+        assertEquals(75, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCollectFeeExceedsBalance() {
+        BankAccount account = new BankAccount();
+        account.deposit(50);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> account.collectFee(75));
+
+        assertEquals(50, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCollectNegativeFee() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> account.collectFee(-10));
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCollectZeroFee() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> account.collectFee(0));
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCollectFeeTransactionHistory() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        account.collectFee(20);
+
+        ArrayList<Transaction> history =
+            account.getTransactionHistory();
+
+        assertEquals(2, history.size());
+        assertEquals("Fee", history.get(1).getType());
+        assertEquals(20, history.get(1).getAmount(), 0.01);
+        assertEquals(80, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCollectNonFiniteFee() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> account.collectFee(Double.NaN));
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testNewAccountNotFrozen() {
+    BankAccount account = new BankAccount();
+
+    assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testFreezeAccount() {
+        BankAccount account = new BankAccount();
+
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testFreezeAccountTwice() {
+        BankAccount account = new BankAccount();
+
+        account.freezeAccount();
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testFrozenAccountCannotDeposit() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> account.deposit(100));
+    }
+
+    @Test
+    public void testFrozenAccountCannotWithdraw() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> account.withdraw(50));
+    }
+
+    @Test
+    public void testFrozenAccountCannotTransfer() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        source.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> source.transfer(target, 50));
+    }
+
+    @Test
+    public void testTransferIntoFrozenAccount() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        target.freezeAccount();
+
+        assertThrows(IllegalStateException.class,
+            () -> source.transfer(target, 50));
+    }
+
+  @Test
+  public void testNewAccountHasNoNickname() {
+      assertEquals("", new BankAccount().getNickname());
+  }
+
+  @Test
+  public void testRenameAccountTrimsSpacesAndKeepsAccountDetails() {
+      BankAccount account = new BankAccount();
+      account.deposit(50);
+      int id = account.getAccountID();
+      account.setNickname("Savings");
+      account.setNickname("  Rent money  ");
+      assertEquals("Rent money", account.getNickname());
+      assertEquals(id, account.getAccountID());
+      assertEquals(50, account.getBalance());
+  }
+
+  @Test
+  public void testAmountRangeIncludesBoundariesAndDifferentTypes() {
+      BankAccount account = new BankAccount();
+      account.deposit(100);
+      account.deposit(10);
+      account.withdraw(20);
+      account.collectFee(30);
+      account.addInterestPayment(5);
+      ArrayList<Transaction> history = account.getTransactionHistory();
+      assertEquals(history.subList(1, 4), account.getTransactionsByAmountRange(10, 30));
+      assertEquals(5, account.getTransactionHistory().size());
+      assertEquals(65, account.getBalance());
+  }
+
+  @Test
+  public void testAmountRangeCanMatchOneExactAmount() {
+      BankAccount account = new BankAccount();
+      account.deposit(12.50);
+      account.withdraw(12.50);
+      account.deposit(13);
+      assertEquals(2, account.getTransactionsByAmountRange(12.50, 12.50).size());
+  }
+
+  @Test
+  public void testAmountRangeWithNoMatchesOrNoHistory() {
+      BankAccount account = new BankAccount();
+      assertTrue(account.getTransactionsByAmountRange(0, 100).isEmpty());
+      account.deposit(5);
+      assertTrue(account.getTransactionsByAmountRange(10, 20).isEmpty());
+  }
+
+  @Test
+  public void testAmountRangeIncludesZeroAndDoesNotExposeHistory() {
+      BankAccount account = new BankAccount();
+      account.deposit(0);
+      ArrayList<Transaction> matches = account.getTransactionsByAmountRange(0, 0);
+      assertEquals(1, matches.size());
+      matches.clear();
+      assertEquals(1, account.getTransactionHistory().size());
+  }
+    @Test
+    public void testUnfreezeAccount() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+
+        account.unfreezeAccount();
+
+        assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testUnfreezeAlreadyActiveAccount() {
+        BankAccount account = new BankAccount();
+
+        account.unfreezeAccount();
+
+        assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testDepositAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+        account.unfreezeAccount();
+
+        account.deposit(100);
+
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testWithdrawAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freezeAccount();
+        account.unfreezeAccount();
+
+        account.withdraw(40);
+
+        assertEquals(60, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferAfterUnfreeze() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        source.freezeAccount();
+        source.unfreezeAccount();
+
+        source.transfer(target, 40);
+
+        assertEquals(60, source.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferIntoUnfrozenAccount() {
+        BankAccount source = new BankAccount();
+        BankAccount target = new BankAccount();
+
+        source.deposit(100);
+        target.freezeAccount();
+        target.unfreezeAccount();
+
+        source.transfer(target, 40);
+
+        assertEquals(40, target.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testFreezeAfterUnfreeze() {
+        BankAccount account = new BankAccount();
+        account.freezeAccount();
+        account.unfreezeAccount();
+        account.freezeAccount();
+
+        assertTrue(account.isFrozen());
+    }
+
 }

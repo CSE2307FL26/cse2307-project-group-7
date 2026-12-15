@@ -123,4 +123,119 @@ public class CustomerTest {
 
         assertTrue(customer.listAccounts().isEmpty());
     }
+
+    @Test 
+    public void testGetTotalBalanceNoAccounts(){
+        Customer customer = new Customer(1);
+        assertEquals(customer.getTotalBalance(), 0);
+    }
+
+    @Test 
+    public void testGetTotalBalanceOneAccount(){
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        account1.deposit(50);
+        customer.addAccount(account1);
+
+        assertEquals(customer.getTotalBalance(), 50);
+    }
+
+    @Test
+    public void testGetTotalBalanceMultipleAccounts(){
+        Customer customer = new Customer(1);
+        BankAccount account1 = new BankAccount();
+        BankAccount account2 = new BankAccount();
+        account1.deposit(50);
+        account2.deposit(30);
+        customer.addAccount(account1);
+        customer.addAccount(account2);
+
+        assertEquals(customer.getTotalBalance(), 80);
+    }
+
+    @Test
+    public void testMergeAccounts() {
+        Customer customer = new Customer(1);
+        BankAccount source = new BankAccount();
+        BankAccount destination = new BankAccount();
+
+        source.deposit(100);
+        destination.deposit(200);
+
+        customer.addAccount(source);
+        customer.addAccount(destination);
+
+        customer.mergeAccounts(source, destination);
+
+        assertEquals(300, destination.getBalance(), 0.01);
+        assertEquals(1, customer.listAccounts().size());
+        assertTrue(customer.listAccounts().contains(destination));
+        assertFalse(customer.listAccounts().contains(source));
+    }
+
+    @Test
+    public void testMergePreservesTransactionHistory() {
+        Customer customer = new Customer(1);
+        BankAccount source = new BankAccount();
+        BankAccount destination = new BankAccount();
+
+        source.deposit(100);
+        source.withdraw(20);
+        destination.deposit(50);
+
+        customer.addAccount(source);
+        customer.addAccount(destination);
+
+        customer.mergeAccounts(source, destination);
+
+        assertEquals(130, destination.getBalance(), 0.01);
+        assertEquals(3, destination.getTransactionHistory().size());
+    }
+
+    @Test
+    public void testMergeSameAccount() {
+        Customer customer = new Customer(1);
+        BankAccount account = new BankAccount();
+
+        customer.addAccount(account);
+        account.deposit(100);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> customer.mergeAccounts(account, account));
+
+        assertEquals(100, account.getBalance(), 0.01);
+        assertEquals(1, customer.listAccounts().size());
+    }
+
+    @Test
+    public void testMergeUnownedAccount() {
+        Customer customer = new Customer(1);
+        BankAccount owned = new BankAccount();
+        BankAccount unowned = new BankAccount();
+
+        customer.addAccount(owned);
+        owned.deposit(100);
+        unowned.deposit(200);
+
+        assertThrows(IllegalArgumentException.class,
+            () -> customer.mergeAccounts(unowned, owned));
+
+        assertEquals(100, owned.getBalance(), 0.01);
+        assertEquals(200, unowned.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testCannotCloseJointAccount() {
+        Customer first = new Customer(1);
+        Customer second = new Customer(2);
+        BankAccount account = new BankAccount();
+
+        first.addAccount(account);
+        second.addAccount(account);
+
+        assertFalse(first.removeAccount(0));
+        assertEquals(1, first.listAccounts().size());
+        assertEquals(1, second.listAccounts().size());
+    }
+
 }
