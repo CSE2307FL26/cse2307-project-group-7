@@ -129,4 +129,45 @@ public class ClientMenu extends Menu {
             );
         }
     }
+
+    public void displayOptions() {
+        System.out.println("""
+            Account & Profile Settings
+
+            0. Back to Main Menu
+            1. Check account balance
+            2. Check total balance
+            3. Freeze account
+            4. Unfreeze account
+            5. Change username
+            6. Change password
+            7. Create joint account
+        """);
+    }
+
+    public void processInput(int selection) {
+        switch (selection) {
+            case 1 -> performCheckBalance();
+            case 2 -> performCheckTotalBalance();
+            case 3 -> performFreezeAccount();
+            case 4 -> performUnfreezeAccount();
+            case 5 -> performChangeUsername();
+            case 6 -> performChangePassword();
+            case 7 -> performCreateJointAccount();
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    public void run() {
+        int selection = -1;
+
+        while (selection != 0) {
+            displayOptions();
+            selection = getUserSelection(7);
+
+            if (selection != 0) {
+                processInput(selection);
+            }
+        }
+    }
 }

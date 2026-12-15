@@ -19,6 +19,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MainMenuTest {
 
+    @Test
+    public void testReturnFromTransactionsSubmenu() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "test", "password");
+
+        Scanner keyboardInput = new Scanner("1\n0\n0\n");
+        MainMenu menu = new MainMenu(customer, keyboardInput, directory);
+
+        assertTrue(menu.run());
+    }
+
+    @Test
+    public void testExitFromNewMainMenu() {
+        CustomerDirectory directory = new CustomerDirectory();
+        Customer customer = new Customer(1, "test", "password");
+
+        Scanner keyboardInput = new Scanner("5\n");
+        MainMenu menu = new MainMenu(customer, keyboardInput, directory);
+
+        assertFalse(menu.run());
+    }
     
     @Test
     public void testClientMenuCreation() {
@@ -50,7 +71,7 @@ public class MainMenuTest {
         BankAccount account = new BankAccount();
         customer.addAccount(account);
 
-        String input = "1\n" + account.getAccountID() + "\n50\n0\n";
+        String input = "1\n1\n" + account.getAccountID() + "\n50\n0\n0\n";
 
         MainMenu menu = new MainMenu(
             customer,
@@ -77,7 +98,7 @@ public class MainMenuTest {
     @Test
     public void testExit() {
         Customer customer = new Customer(1);
-        Scanner input = new Scanner("2");
+        Scanner input = new Scanner("5");
         CustomerDirectory directory = new CustomerDirectory();
 
         MainMenu menu = new MainMenu(customer, input, directory);
@@ -91,7 +112,7 @@ public class MainMenuTest {
       BankAccount account = new BankAccount();
       customer.addAccount(account);
       MainMenu menu = new MainMenu(customer,
-          new Scanner("21\n" + account.getAccountID() + "\nRent money\n0\n"),
+          new Scanner("2\n5\n" + account.getAccountID() + "\nRent money\n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
       assertEquals("Rent money", account.getNickname());
@@ -104,7 +125,7 @@ public class MainMenuTest {
       account.setNickname("Savings");
       customer.addAccount(account);
       MainMenu menu = new MainMenu(customer,
-          new Scanner("21\n" + account.getAccountID() + "\n   \n0\n"),
+          new Scanner("2\n5\n" + account.getAccountID() + "\n   \n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
       assertEquals("Savings", account.getNickname());
@@ -112,7 +133,7 @@ public class MainMenuTest {
 
   @Test
   public void testRenameWithoutAccountsReturnsToMenu() {
-      MainMenu menu = new MainMenu(new Customer(1), new Scanner("21\n0\n"),
+      MainMenu menu = new MainMenu(new Customer(1), new Scanner("2\n5\n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
   }
@@ -125,7 +146,7 @@ public class MainMenuTest {
       other.setNickname("Other account");
       customer.addAccount(own);
       MainMenu menu = new MainMenu(customer,
-          new Scanner("21\n" + other.getAccountID() + "\n0\n"),
+          new Scanner("2\n5\n" + other.getAccountID() + "\n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
       assertEquals("Other account", other.getNickname());
@@ -190,7 +211,7 @@ public class MainMenuTest {
 
   @Test
   public void testAmountFilterWithoutAccountsReturnsToMenu() {
-      MainMenu menu = new MainMenu(new Customer(1), new Scanner("22\n0\n"),
+      MainMenu menu = new MainMenu(new Customer(1), new Scanner("1\n7\n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
   }
@@ -199,7 +220,7 @@ public class MainMenuTest {
   public void testAmountFilterRejectsUnknownAccount() {
       Customer customer = new Customer(1);
       customer.addAccount(new BankAccount());
-      MainMenu menu = new MainMenu(customer, new Scanner("22\n-1\n0\n"),
+      MainMenu menu = new MainMenu(customer, new Scanner("1\n7\n-1\n0\n0\n"),
           new CustomerDirectory());
       assertTrue(menu.run());
   }
@@ -212,7 +233,7 @@ public class MainMenuTest {
       account.withdraw(20);
       customer.addAccount(account);
       MainMenu menu = new MainMenu(customer,
-          new Scanner("22\n" + account.getAccountID() + "\n" + input + "0\n"),
+          new Scanner("1\n7\n" + account.getAccountID() + "\n" + input + "0\n0\n"),
           new CustomerDirectory());
       return captureMenuOutput(menu);
   }
@@ -238,8 +259,7 @@ public class MainMenuTest {
         BankAccount account = new BankAccount();
         account.freezeAccount();
         customer.addAccount(account);
-        String input = "17\n" + account.getAccountID()
-            + "\n18\nnewUsername\n19\nnewPassword\n0\n";
+        String input = "3\n4\n" + account.getAccountID() + "\n5\nnewUsername\n6\nnewPassword\n0\n0\n";
         MainMenu menu = new MainMenu(customer, new Scanner(input), directory);
 
         assertTrue(menu.run());
@@ -248,5 +268,4 @@ public class MainMenuTest {
         assertThrows(IllegalArgumentException.class,
             () -> directory.login("student", "oldPassword"));
     }
-
 }
