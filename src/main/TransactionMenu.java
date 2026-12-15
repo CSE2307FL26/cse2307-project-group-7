@@ -226,4 +226,45 @@ public class TransactionMenu extends Menu {
             System.out.println(transaction);
         }
     }
+
+    public void displayOptions() {
+        System.out.println("""
+            Transactions
+
+            0. Back to Main Menu
+            1. Make a deposit
+            2. Withdraw from account
+            3. Transfer between accounts
+            4. View transaction history
+            5. Filter transactions by date range
+            6. Filter transactions by type
+            7. Filter transactions by amount
+            """);
+    }
+
+    public void processInput(int selection) {
+        switch (selection) {
+            case 1 -> performDeposit();
+            case 2 -> performWithdraw();
+            case 3 -> performTransfer();
+            case 4 -> performViewTransactionHistory();
+            case 5 -> performFilterTransactionsByDateRange();
+            case 6 -> performFilterTransactionsByType();
+            case 7 -> performFilterTransactionsByAmount();
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    public void run() {
+        int selection = -1;
+
+        while (selection != 0) {
+            displayOptions();
+            selection = getUserSelection(7);
+
+            if (selection != 0) {
+                processInput(selection);
+            }
+        }
+    }
 }

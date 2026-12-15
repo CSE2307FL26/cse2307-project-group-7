@@ -24,7 +24,7 @@ public class LoginMenuTest {
         directory.registerCustomer(customer2);
 
         Scanner input = new Scanner(
-            "1 user1 pass1 0 1 user2 pass2 2"
+            "1 user1 pass1 0 1 user2 pass2 5"
         );
 
         LoginMenu loginMenu = new LoginMenu(directory, input);

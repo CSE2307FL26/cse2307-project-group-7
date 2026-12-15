@@ -56,4 +56,35 @@ public class AdminMenu extends Menu {
             );
         }
     }
+
+    public void displayOptions() {
+        System.out.println("""
+            Admin Operations
+
+            0. Back to Main Menu
+            1. Collect fees
+            2. Add interest payments
+            """);
+    }
+
+    public void processInput(int selection) {
+        switch (selection) {
+            case 1 -> performCollectFee();
+            case 2 -> performAddInterestPayment();
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    public void run() {
+    int selection = -1;
+
+        while (selection != 0) {
+            displayOptions();
+            selection = getUserSelection(2);
+
+            if (selection != 0) {
+                processInput(selection);
+            }
+        }
+    }
 }

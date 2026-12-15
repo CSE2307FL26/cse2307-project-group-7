@@ -153,4 +153,41 @@ public class AccountManagementMenu extends Menu {
             System.out.println("Unable to merge accounts: " + e.getMessage());
         }
     }
+
+    public void displayOptions() {
+        System.out.println("""
+            Account Management
+
+            0. Back to Main Menu
+            1. Create new account
+            2. Close existing account
+            3. View all accounts
+            4. Merge two accounts
+            5. Rename account
+            """);
+    }
+
+    public void processInput(int selection) {
+        switch (selection) {
+            case 1 -> performCreateAccount();
+            case 2 -> performCloseAccount();
+            case 3 -> performViewAllAccounts();
+            case 4 -> performMergeAccounts();
+            case 5 -> performRenameAccount();
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    public void run() {
+        int selection = -1;
+
+        while (selection != 0) {
+            displayOptions();
+            selection = getUserSelection(5);
+
+            if (selection != 0) {
+                processInput(selection);
+            }
+        }
+    }
 }
